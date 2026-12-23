@@ -94,9 +94,9 @@ export function MonthlyRun() {
   const referenceActual = target ? all.actual[target] : undefined;
   const demandActual = input?.actualTotalShipments ?? referenceActual ?? assumptions.actualOverride ?? null;
   // The master November builds on: your uploaded final master, else the built-in one
-  // (Oct'26 finalised for every tab + your finalised Nov'26 Delhivery and Xpressbees tabs).
+  // (your reviewed Nov'26 master, every tab).
   const baseSheets = (finalMaster?.sheets ?? (builtInFinal as { sheets: Record<string, { values: MasterValues[string] }> }).sheets) as Record<string, { values: MasterValues[string] }>;
-  const baseName = finalMaster?.name ?? "built-in master (Oct'26 final + Nov'26 Delhivery / Xpressbees)";
+  const baseName = finalMaster?.name ?? "built-in master (Nov'26 final, all tabs)";
   const overrides: MasterValues = useMemo(() => Object.fromEntries(Object.entries(baseSheets).map(([k, v]) => [k, v.values])), [baseSheets]);
   const finalDl = target ? (baseSheets.Delhivery?.values[22]?.[target] ?? null) : null;
   const finalXb = target ? (baseSheets.Xpressbees?.values[22]?.[target] ?? null) : null;

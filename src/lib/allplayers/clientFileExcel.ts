@@ -90,6 +90,15 @@ export const buildClientFileExcel = createServerFn({ method: "POST" })
       // still locked by Excel for a moment: try again shortly
       setTimeout(() => fs.rmSync(masterIn, { force: true }), 15000);
     }
+    // client copy = values only (no formulas, no links, no hidden master tabs), like Ctrl+C → Paste Values
+    if (r.ok) {
+      const linked = path.join(outDir, `~client linked ${tag}.xlsx`);
+      fs.renameSync(out, linked);
+      const fin = await run([path.join(scripts, "finalize_client_file.py"), linked, out]);
+      fs.rmSync(linked, { force: true });
+      if (!fin.ok) r = { ok: false, error: `values-only step: ${fin.error}` };
+      else r.log = [...(r.log ?? []), ...(fin.log ?? [])];
+    }
     if (!r.ok) {
       fs.rmSync(out, { force: true });
       fs.writeFileSync(path.join(outDir, `~client file error ${tag}.txt`), [...log, String(r.error)].join("\n"));

@@ -150,6 +150,12 @@ function lastValue(series: Record<string, number>, upTo: string): number | null 
 
 const groupOf = (name: string) => Object.entries(NAMED_GROUPS).find(([, list]) => list.some((n) => canon(n) === canon(name)))?.[0] ?? null;
 
+/** A value only from the finalised master (no fallback to the stored workbook). */
+function finalValue(overrides: MasterValues, tab: string, row: number, m: string): number | null {
+  const o = overrides[tab]?.[row]?.[m];
+  return typeof o === "number" ? o : null;
+}
+
 function masterValue(overrides: MasterValues, tab: string, row: number, m: string): number | null {
   const o = overrides[tab]?.[row]?.[m];
   if (typeof o === "number") return o;
@@ -273,7 +279,7 @@ export function runAllPlayers(inp: RunInputs): RunResult {
     .map((m) => ({ month: m, actual: actualOf(m) ?? NaN, bottomUp: buFor(m) }))
     .filter((x) => Number.isFinite(x.actual) && x.bottomUp > 0);
   const actualRatio = actualRatioMonths.length ? actualRatioMonths.reduce((a, x) => a + x.actual / x.bottomUp, 0) / actualRatioMonths.length : 1;
-  const demandTotal = inp.actualTotalShipments ?? all.actual[M0] ?? inp.actualOverride ?? bottomUpTarget * actualRatio;
+  let demandTotal = inp.actualTotalShipments ?? all.actual[M0] ?? inp.actualOverride ?? bottomUpTarget * actualRatio;
   const demandTotalPrev = actualOf(P);
 
   // 4. Named demand players: bottom-up × own calibration (master value ÷ bottom-up, last three months)
@@ -303,7 +309,7 @@ export function runAllPlayers(inp: RunInputs): RunResult {
     };
   });
   const namedSum = named.reduce((a, n) => a + n.value, 0);
-  const others = demandTotal - namedSum;
+  let others = demandTotal - namedSum;
   const othersPrev = masterValue(inp.overrides, "Others", 2, P) ?? all.dm.namedDemand.Others?.[P] ?? null;
   if (others < 0) checks.push({ level: "block", title: "Others demand is negative", detail: `Named players (${namedSum.toFixed(2)} Mn) exceed the demand total (${demandTotal.toFixed(2)} Mn).` });
 
@@ -398,6 +404,33 @@ export function runAllPlayers(inp: RunInputs): RunResult {
     inConstraint: true,
   });
 
+  // A month already finalised in the base master (the analyst's reviewed numbers) wins over the calculation.
+  const finalised: string[] = [];
+  for (const n of named) {
+    const v = finalValue(inp.overrides, n.name, tabs[n.name]?.totalRow ?? 2, T);
+    if (v != null) {
+      n.value = v;
+      finalised.push(n.name);
+    }
+  }
+  const othersFinal = finalValue(inp.overrides, "Others", tabs.Others?.totalRow ?? 2, T);
+  if (othersFinal != null) {
+    others = othersFinal;
+    finalised.push("Others");
+  }
+  if (othersFinal != null && finalised.length === named.length + 1) demandTotal = named.reduce((a, n) => a + n.value, 0) + others;
+  for (const s of supply) {
+    if (!s.tab) continue;
+    const v = finalValue(inp.overrides, s.tab, tabs[s.tab]?.totalRow ?? 22, T);
+    if (v != null) {
+      s.value = v;
+      s.method = `Your finalised master (${labelMonth(T)})`;
+      finalised.push(s.name);
+    }
+  }
+  if (finalised.length)
+    checks.push({ level: "ok", title: `${labelMonth(T)} finalised in the master`, detail: `Reviewed ${labelMonth(T)} numbers used for: ${finalised.join(", ")}.` });
+
   const supplyTotal = M0 === "2026-10" && all.dm.supplyTotal[M0] != null
     ? all.dm.supplyTotal[M0]
     : supply.filter((s) => s.inConstraint).reduce((a, s) => a + s.value, 0);
@@ -469,6 +502,14 @@ export function runAllPlayers(inp: RunInputs): RunResult {
   for (const tab of Object.keys(tabValues)) {
     const total = tabValues[tab][tabs[tab]?.totalRow ?? 2] ?? null;
     tabMetrics[tab] = projectTabMetrics(tab, { target: T, overrides: inp.overrides, captiveDelta, rvp, rto, total });
+    // rows already finalised for the target month keep the reviewed value
+    for (const line of Object.values(tabMetrics[tab])) {
+      const v = finalValue(inp.overrides, tab, line.row, T);
+      if (v != null) {
+        line.value = v;
+        line.method = `Your finalised master (${labelMonth(T)})`;
+      }
+    }
   }
 
   return {

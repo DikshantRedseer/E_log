@@ -43,7 +43,19 @@ def to_values(ws, step=300):
     for top in range(r0, r1 + 1, step):
         bottom = min(top + step - 1, r1)
         block = ws.Range(ws.Cells(top, c0), ws.Cells(bottom, c1))
-        retry(lambda: put(block, "Value2", block.Value2))
+        vals = block.Value2
+        retry(lambda: put(block, "Value2", vals))
+        # Excel re-parses written text ("4-6" becomes a date): put such text back as text
+        if not isinstance(vals, tuple):
+            vals = ((vals,),)
+        back = block.Value2
+        if not isinstance(back, tuple):
+            back = ((back,),)
+        for i, (ra, rb) in enumerate(zip(vals, back)):
+            for j, (x, y) in enumerate(zip(ra, rb)):
+                if isinstance(x, str) and x != y:
+                    cell = ws.Cells(top + i, c0 + j)
+                    retry(lambda: put(cell, "Value2", "'" + x))
     del formulas
 
 
