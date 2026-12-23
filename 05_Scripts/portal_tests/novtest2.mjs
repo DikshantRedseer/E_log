@@ -1,0 +1,13 @@
+import { chromium } from "playwright";
+const SP = process.argv[2];
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1400, height: 1000 } });
+await p.goto("http://127.0.0.1:5180/", { waitUntil: "load", timeout: 120000 });
+await p.getByRole("button", { name: "Upload Delhivery raw" }).waitFor({ timeout: 120000 });
+await p.waitForTimeout(2000);
+await p.locator('input[type=file][accept=".csv,.xlsx,.xls,.xlsm"]').first().setInputFiles(SP + "/novtest/TEST Delhivery Nov 2026.csv");
+await p.getByText("Delhivery raw data read from").waitFor({ timeout: 120000 });
+await p.getByRole("button", { name: "Player-wise" }).click(); await p.waitForTimeout(4000);
+const t = await p.locator("main").innerText();
+const i = t.indexOf("Previous month final master");
+console.log(t.slice(i, i + 900));
+await b.close();

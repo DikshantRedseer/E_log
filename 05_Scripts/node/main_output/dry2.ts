@@ -1,0 +1,16 @@
+import fs from "node:fs";
+import { parseDemandFile } from "@/lib/logistics/parse";
+import { runAllPlayers } from "@/lib/allplayers/engine";
+import fm from "@/data/master_final.json";
+const ov: any = Object.fromEntries(Object.entries((fm as any).sheets).map(([k, v]: any) => [k, v.values]));
+const [file, month] = process.argv.slice(2);
+const b = fs.readFileSync(file);
+const p = parseDemandFile(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), file);
+console.log("detected", p.detectedMonth, "actualTotal", p.actualTotalShipments, "players", p.players.length, "demandPlayers", JSON.stringify(p.demandPlayerShipments ?? {}));
+const r = runAllPlayers({ inputMonth: month, players: p.players, actualTotalShipments: p.actualTotalShipments ?? null, demandPlayerShipments: p.demandPlayerShipments ?? {}, delhivery: ov.Delhivery[22][month] ?? 120, xpressbees: ov.Xpressbees[22][month] ?? 40, festiveMonth: `${month.slice(0,4)}-10`, gapTarget: 0.1, actualOverride: null, overrides: ov });
+console.log("demand", r.demandTotal, "prev", r.demandTotalPrev, "ratio", r.actualRatio, JSON.stringify(r.actualRatioMonths));
+console.log("methods", JSON.stringify(r.companies.reduce((a,c)=>(a[c.method]=(a[c.method]||0)+1,a),{})), "bu", r.bottomUpInput);
+for (const n of r.named) console.log("named", n.name, n.value.toFixed(2), "prev", n.prev, "cal", n.calibration.toFixed(3), n.calibrationMonths.map(x=>x.month).join(","));
+console.log("others", r.others.toFixed(2), "prev", r.othersPrev);
+for (const s of r.supply) console.log("supply", s.name, s.value.toFixed(2), "prev", s.prev, s.method);
+console.log("gap", r.gap); for (const c of r.checks) console.log("check", c.level, c.title);

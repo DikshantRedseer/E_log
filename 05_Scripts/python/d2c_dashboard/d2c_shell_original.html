@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D2C and E-commerce Shipment Dashboard</title>
+<style>
+:root{
+  --bg:#f3f5f9; --card:#ffffff; --border:#e4e7ee; --grid:#edf0f4;
+  --ink:#16202f; --ink2:#5d6778; --ink3:#8a93a3; --navy:#002060; --navy2:#0b2f7a;
+  --s1:#257de0; --s2:#f47230; --pos:#1b64be; --neg:#ec4647;
+  --r100:#cce3fd; --r250:#84b9f3; --r450:#257de0; --r650:#0f4a96; --spk:#dbe9fb; --spk-on:#6aabf1; --bar:#84b9f3; --bar-on:#338ced;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 2px 8px rgba(16,24,40,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Aptos Narrow","Aptos","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:18px 28px 16px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+header h1{font-size:21px;margin:0;font-weight:700;letter-spacing:.2px}
+header .src{font-size:12.5px;opacity:.8;margin-top:3px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip{font-size:12px;padding:4px 10px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)}
+.hbtn{font:inherit;font-size:13px;padding:7px 12px;border-radius:7px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.hbtn:hover{background:rgba(255,255,255,.2)}
+.wrap{padding:16px 28px 48px;max-width:1560px;margin:0 auto}
+.filters{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 16px;position:sticky;top:8px;z-index:6;box-shadow:var(--shadow)}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:10.5px;color:var(--ink3);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+select,input[type=text]{font:inherit;padding:6px 9px;border:1px solid #cfd4dd;border-radius:7px;background:#fff;min-width:118px;color:var(--ink)}
+select:focus,input:focus{outline:2px solid var(--r250);outline-offset:0}
+.seg{display:inline-flex;background:#eef1f6;border-radius:8px;padding:3px}
+.seg button{font:inherit;border:0;background:transparent;padding:5px 11px;cursor:pointer;color:var(--ink2);border-radius:6px}
+.seg button.on{background:#fff;color:var(--navy);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.btn{font:inherit;padding:6px 12px;border:1px solid #cfd4dd;border-radius:7px;background:#fff;cursor:pointer;color:var(--ink)}
+.btn:hover{background:#f2f5fa}
+.spacer{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px 0}
+@media(max-width:1250px){.kpis{grid-template-columns:repeat(3,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px 10px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi{cursor:pointer;transition:box-shadow .12s,border-color .12s}.kpi:hover{border-color:#9dc8f7;box-shadow:0 4px 14px rgba(37,125,224,.14)}.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--bar)}.kpi .open{position:absolute;right:10px;top:8px;font-size:13px;color:var(--ink3)}.kpi:hover .open{color:var(--bar-on)}.kpi .l{padding-right:16px}.kpi .g{display:flex;gap:10px;font-size:12px;margin-top:2px;color:var(--ink2)}
+.kpi .l{font-size:12px;color:var(--ink2);font-weight:600}
+.kpi .v{font-size:27px;font-weight:700;margin-top:3px;letter-spacing:-.3px}
+.kpi .s{font-size:12px;color:var(--ink2);margin-top:1px;min-height:16px}
+.kpi svg{display:block;margin-top:6px}
+.row{display:grid;gap:12px;margin-bottom:12px}
+.r21{grid-template-columns:2fr 1fr}.r11{grid-template-columns:1fr 1fr}
+@media(max-width:1100px){.r21,.r11{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px 16px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-size:15.5px;margin:0}
+.card .sub{font-size:12px;color:var(--ink3);margin:3px 0 12px}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);align-items:center}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hbar{display:grid;grid-template-columns:minmax(120px,190px) 1fr 118px;align-items:center;gap:10px;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:13px}
+.hbar:hover{background:#f2f6fc}
+.hbar.sel{background:#e6effb}
+.hbar.sel .nm{font-weight:700;color:var(--navy)}
+.hbar .t{height:12px;position:relative}
+.hbar .b{height:12px;background:var(--bar-on);border-radius:0 4px 4px 0;min-width:2px}
+.hbar.dim .b{background:var(--r250)}
+.hbar .n{text-align:right;font-variant-numeric:tabular-nums}
+.hbar .n span{color:var(--ink3)}
+.hbar .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stack{display:grid;grid-template-columns:minmax(120px,190px) 1fr 54px;align-items:center;gap:10px;padding:4px 6px;font-size:13px}
+.stack .t{display:flex;height:14px;gap:2px}
+.stack .t div{height:14px}
+.stack .t div:first-child{border-radius:4px 0 0 4px}.stack .t div:last-child{border-radius:0 4px 4px 0}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+th{background:var(--navy);color:#fff;font-weight:600;padding:8px;text-align:center;cursor:pointer;white-space:nowrap;position:sticky;top:0;z-index:1}
+th:first-child{border-top-left-radius:7px}th:last-child{border-top-right-radius:7px}
+th.l,td.l{text-align:left}
+td{padding:7px 8px;border-bottom:1px solid var(--grid);text-align:center;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#f2f6fc}
+.tbl{max-height:620px;overflow:auto;border-radius:8px;border:1px solid var(--border)}
+.share{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.share i{display:inline-block;height:8px;background:var(--bar);border-radius:0 3px 3px 0}
+.up{color:#0a7a1f;font-weight:600} .dn{color:#c62828;font-weight:600}
+.tag{font-size:11px;padding:2px 7px;border-radius:10px;background:#eef2f8;color:#34405a;white-space:nowrap}
+.rk{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;background:#eef2f8;font-size:12px;font-weight:700;color:var(--navy)}
+.rk.t3{background:#338ced;color:#fff}
+#tip{position:fixed;pointer-events:none;background:#16202f;color:#fff;font-size:12px;padding:8px 10px;border-radius:7px;opacity:0;transition:opacity .08s;z-index:40;max-width:300px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.note{font-size:12px;color:var(--ink2);line-height:1.55}
+.empty{padding:26px;color:var(--ink3);text-align:center;font-size:13px}
+svg text{font-family:inherit}
+.movers{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mv{display:grid;grid-template-columns:minmax(110px,170px) 1fr 80px;align-items:center;gap:8px;font-size:13px;padding:4px 6px;border-radius:6px;cursor:pointer}
+.mv:hover{background:#f2f6fc}
+.mv .t{height:12px;display:flex}
+.mv .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mv h3,.movers h3{font-size:12.5px;margin:0 0 6px;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+.heat{overflow:auto}
+.heat table td{padding:6px 8px;font-size:12.5px}
+.heat td.c{min-width:78px;border-bottom:2px solid #fff;border-right:2px solid #fff}
+
+.tmc{position:absolute;border:2px solid #fff;border-radius:6px;overflow:hidden;padding:6px 8px;color:#fff;cursor:pointer;font-size:12px;line-height:1.3}
+.tmc:hover{filter:brightness(1.08)}
+.tmc b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* drawer */
+#ov{position:fixed;inset:0;background:rgba(16,24,40,.35);opacity:0;pointer-events:none;transition:opacity .15s;z-index:30}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(560px,96vw);background:#fff;z-index:31;transform:translateX(100%);transition:transform .2s ease;box-shadow:-8px 0 24px rgba(0,0,0,.15);overflow:auto}
+body.open #ov{opacity:1;pointer-events:auto} body.open #drawer{transform:none}
+.dh{background:var(--navy);color:#fff;padding:18px 20px}
+.dh h2{margin:0;font-size:20px}
+.dh .x{float:right;font-size:22px;cursor:pointer;background:none;border:0;color:#fff}
+.dbody{padding:16px 20px}
+.dk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.dk div{background:#f5f7fb;border-radius:8px;padding:9px 11px}
+.dk .l{font-size:11.5px;color:var(--ink2)} .dk .v{font-size:19px;font-weight:700;margin-top:2px}
+.dbody h3{font-size:13.5px;margin:16px 0 8px}
+
+/* KPI modal */
+#kov{position:fixed;inset:0;background:rgba(16,24,40,.45);display:none;align-items:center;justify-content:center;z-index:35;padding:20px}
+body.kopen #kov{display:flex}
+#kmodal{background:#fff;border-radius:12px;width:min(1100px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.kmh{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.kmh h2{margin:0;font-size:19px}
+.kmb{padding:16px 22px 22px}
+.kmx{font-size:24px;border:0;background:none;cursor:pointer;color:var(--ink2)}
+.kstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kstats div{background:#f5f8fd;border-radius:8px;padding:10px 12px}.kstats .l{font-size:11.5px;color:var(--ink2)}.kstats .v{font-size:20px;font-weight:700;margin-top:2px}
+/* share view */
+.conc{display:flex;gap:2px;height:30px;margin:4px 0 6px}
+.conc div{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#16202f;white-space:nowrap;overflow:hidden}
+.conc div:first-child{border-radius:6px 0 0 6px}.conc div:last-child{border-radius:0 6px 6px 0}
+.concl{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-bottom:14px}
+.shgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+@media(max-width:1100px){.shgrid{grid-template-columns:1fr}}
+.shr{display:grid;grid-template-columns:28px minmax(110px,180px) 1fr 52px 64px 64px;gap:8px;align-items:center;padding:6px 6px;border-bottom:1px solid var(--grid);font-size:13px;cursor:pointer;border-radius:4px}
+.shr:hover{background:#f2f6fc}
+.shr.h{cursor:default;font-size:11px;color:var(--ink3);font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border)}
+.shr.h:hover{background:none}
+.shr .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.shr .t{height:10px;background:#f1f4f9;border-radius:0 4px 4px 0}
+.shr .t i{display:block;height:10px;background:var(--bar);border-radius:0 4px 4px 0}
+.shr .n{text-align:right;font-variant-numeric:tabular-nums}
+.chg{font-size:12px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.seg.sm button{padding:3px 9px;font-size:12px}.seg.sm{padding:2px}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.lc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lc label{font-size:11px;color:var(--ink3);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+select.sm{padding:3px 6px;font-size:12px;min-width:0}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div><h1>D2C and E-commerce Shipment Dashboard</h1><div class="src" id="srcLabel"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="hbtn" id="btnUpload">Upload new data (CSV)</button>
+      <button class="hbtn" id="btnData">Download data (CSV)</button>
+      <input type="file" id="file" accept=".csv" style="display:none">
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+<div class="wrap">
+  <div class="filters">
+    <div class="f"><label>View by</label><div class="seg" id="ptype"><button data-v="M">Month</button><button data-v="Q" class="on">Quarter</button><button data-v="Y">Year</button></div></div>
+    <div class="f"><label>Period</label><select id="period"></select></div>
+    <div class="f"><label>Category</label><select id="cat"></select></div>
+    <div class="f"><label>Business model</label><select id="model"></select></div>
+    <div class="f"><label>Carrier</label><select id="carrier"></select></div>
+    <div class="spacer"></div>
+    <button class="btn" id="reset">Reset</button>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="row r21">
+    <div class="card">
+      <div class="chead"><div><h2 id="trendTitle"></h2><div class="sub" id="trendSub"></div></div>
+        <div class="lc"><div class="seg sm" data-lm="trend"><button data-v="gmv">GMV</button><button data-v="ship">Shipments</button></div><div class="legend"><span><span class="sw" style="background:#6aabf1"></span>Delhivery</span><span><span class="sw" style="background:#f9a273"></span>Xpressbees</span></div></div></div>
+      <div id="trend"></div>
+    </div>
+    <div class="card"><h2>Business model mix</h2><div class="sub" id="modelSub"></div><div id="modelMix"></div></div>
+  </div>
+
+  <div class="row r11" id="catRow">
+    <div class="card"><div class="chead"><div><h2 id="catTitle"></h2><div class="sub" id="catSub"></div></div><div class="lc"><div class="seg sm" data-lm="cat"><button data-v="gmv">GMV</button><button data-v="ship">Shipments</button></div></div></div><div id="catMix"></div></div>
+    <div class="card">
+      <div class="chead"><div><h2>Carrier share by category</h2><div class="sub" id="carSub"></div></div>
+        <div class="legend"><span><span class="sw" style="background:#6aabf1"></span>Delhivery</span><span><span class="sw" style="background:#f9a273"></span>Xpressbees</span></div></div>
+      <div id="carMix"></div>
+    </div>
+  </div>
+
+  
+  <div class="row r11">
+    <div class="card"><div class="chead"><div><h2>Movers</h2><div class="sub" id="mvSub"></div></div><div class="lc"><div class="seg sm" data-lm="mv"><button data-v="gmv">GMV</button><button data-v="ship">Shipments</button></div><label>Show</label><select class="sm" id="mvN"><option>5</option><option selected>8</option><option>10</option><option>15</option></select></div></div><div id="movers"></div></div>
+    <div class="card"><div class="chead"><div><h2 id="hmTitle">Monthly heatmap</h2><div class="sub" id="hmSub"></div></div><div class="lc"><div class="seg sm" data-lm="hm"><button data-v="gmv">GMV</button><button data-v="ship">Shipments</button></div><label>Top</label><select class="sm" id="hmN"><option>10</option><option selected>15</option><option>25</option><option>50</option></select></div></div><div class="heat" id="heat" style="max-height:620px"></div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="chead"><div><h2 id="tblTitle"></h2><div class="sub" id="tblSub"></div></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <label class="note" style="font-weight:700;text-transform:uppercase;font-size:11px;color:var(--ink3)">Sort by</label><div class="seg sm" data-lm="tbl"><button data-v="gmv">GMV</button><button data-v="ship">Shipments</button></div>
+        <input type="text" id="search" placeholder="Search player">
+        <label class="note"><input type="checkbox" id="incSmall"> Include small-seller buckets</label>
+        <button class="btn" id="btnTbl">Download table (CSV)</button>
+      </div></div>
+    <div class="tbl" id="tbl"></div>
+  </div>
+
+  <div class="card note">
+    <b>Notes.</b> Shipments are forward only (Delhivery Delivered + RTO; Xpressbees FWD sheets); reverse pickups (DTO / RVP) are excluded.
+    GMV is shown for D2C Brand.com players only: Forward Shipments x ASP. ASPs are indicative estimates per shipment ("Brand estimate" for named brands, "Category average" for small sellers); health, wellness and BFSI players carry no ASP. GMV is gross, as forward shipments include RTO.
+    Players with under 500 forward shipments are grouped as "Small sellers - Category (Business model)".
+    Growth and movers compare the selected period with the previous period of the same type, where the data has one.
+    <br><b>Coverage:</b> raw Expert data - Delhivery Dec'25 to Nov'26, Xpressbees May'26 to Nov'26 (no Xpressbees client data before May'26, so Dec'25-Apr'26 is Delhivery only).
+    Jul-Sep'26 are unchanged from the original dashboard; other months use the same account-to-player mapping. Accounts seen only outside Jul-Sep are kept under their own name as Others / Unclassified (no ASP), or in "Small sellers - Others (Unclassified)" when under 500 forward shipments.
+    <br><b>Uploading new data:</b> CSV with columns Player, Month (YYYY-MM), Carrier, Category, Business Model, Forward Shipments, ASP. "Download data (CSV)" gives the current data in this format.
+  </div>
+</div>
+<div id="tip"></div>
+<div id="ov"></div>
+<div id="kov"><div id="kmodal"></div></div>
+<aside id="drawer"></aside>
+
+<script>
+let DATA = {/*data*/};
+const D2C='D2C Brand.com', QN={1:'JFM',2:'AMJ',3:'JAS',4:'OND'}, MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DEF={ptype:'Q',period:null,cat:'Fashion',model:D2C,carrier:'ALL',sort:null,sortDir:-1,search:'',incSmall:false,lm:{trend:'gmv',cat:'gmv',mv:'gmv',hm:'gmv',tbl:'gmv'},mvN:8,hmN:15};
+const S=JSON.parse(JSON.stringify(DEF));
+const $=id=>document.getElementById(id);
+const fmtN=v=>Math.round(v).toLocaleString('en-IN');
+const fmtM=v=>v>=1e8?(v/1e6).toFixed(0)+'M':v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':Math.round(v)+'';
+const fmtCr=v=>{const c=v/1e7;return c.toLocaleString('en-IN',{maximumFractionDigits:c<10?1:0});};
+const pct=v=>isFinite(v)?(v*100).toFixed(1)+'%':'-';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pkey=(m,t)=>{const[y,mo]=m.split('-').map(Number);return t==='M'?m:t==='Q'?y+'-Q'+Math.ceil(mo/3):''+y;};
+const plabel=(k,t)=>{const yy=k.slice(2,4);if(t==='M')return MN[+k.slice(5,7)-1]+"'"+yy;if(t==='Q')return QN[+k.slice(-1)]+"'"+yy;return 'CY'+yy;};
+const RAMP=['#cce3fd','#9dc8f7','#6aabf1','#338ced','#2370cd','#1757ac','#0e3d7e'];
+const rampC=t=>RAMP[Math.max(0,Math.min(RAMP.length-1,Math.floor(t*RAMP.length)))];
+
+let P,R;
+function prep(){
+  P=DATA.players.map(p=>({name:p[0],cat:p[1],model:p[2],asp:p[3],basis:p[4],small:/^Small sellers/.test(p[0])}));
+  R=DATA.rows.map(r=>{const p=P[r[0]];return{p:r[0],m:DATA.months[r[1]],c:r[2],s:r[3],rto:r[4]==null?null:r[4],g:(p.model===D2C&&p.asp)?r[3]*p.asp:0};});
+  $('srcLabel').textContent='Source: '+DATA.label;
+  const cats=[...new Set(P.map(p=>p.cat))].sort(),models=[...new Set(P.map(p=>p.model))].sort();
+  $('cat').innerHTML='<option value="ALL">All categories</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('model').innerHTML='<option value="ALL">All business models</option>'+models.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('carrier').innerHTML='<option value="ALL">All carriers</option>'+DATA.carriers.map((c,i)=>`<option value="${i}">${esc(c)}</option>`).join('');
+  if(!cats.includes(S.cat))S.cat='ALL'; if(!models.includes(S.model))S.model='ALL';
+  syncControls(); setPeriods();
+}
+function syncControls(){ $('cat').value=S.cat;$('model').value=S.model;$('carrier').value=S.carrier;$('search').value=S.search;$('incSmall').checked=S.incSmall;$('mvN').value=S.mvN;$('hmN').value=S.hmN;
+  document.querySelectorAll('[data-lm]').forEach(g=>{const k=g.dataset.lm,mt=useMetric(k);g.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===mt);b.disabled=b.dataset.v==='gmv'&&!gmvOK();b.title=b.disabled?'GMV applies to D2C brand.com players only':'';});});
+  document.querySelectorAll('#ptype button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.ptype)); }
+const periods=t=>[...new Set(DATA.months.map(m=>pkey(m,t)))].sort();
+function setPeriods(){ const ps=periods(S.ptype);
+  $('period').innerHTML=ps.map(k=>`<option value="${k}">${plabel(k,S.ptype)}</option>`).join('')+(ps.length>1?'<option value="ALL">All periods</option>':'');
+  if(!S.period||!(ps.includes(S.period)||S.period==='ALL'))S.period=ps[ps.length-1]; $('period').value=S.period; }
+function match(r,o={}){ const p=P[r.p];
+  if(!o.ignoreCarrier&&S.carrier!=='ALL'&&r.c!==+S.carrier)return false;
+  if(!o.ignoreCat&&S.cat!=='ALL'&&p.cat!==S.cat)return false;
+  if(!o.ignoreModel&&S.model!=='ALL'&&p.model!==S.model)return false;
+  if(!o.ignorePeriod){const k=o.period||S.period;if(k!=='ALL'&&pkey(r.m,S.ptype)!==k)return false;}
+  return true; }
+const prevPeriod=()=>{if(S.period==='ALL')return null;const ps=periods(S.ptype),i=ps.indexOf(S.period);return i>0?ps[i-1]:null;};
+const gmvOK=()=>S.model==='ALL'||S.model===D2C;
+const useMetric=(k)=>(S.lm[k]==='gmv'&&gmvOK())?'gmv':'ship';
+const plab=()=>S.period==='ALL'?'All periods':plabel(S.period,S.ptype);
+const catTxt=()=>S.cat==='ALL'?'All categories':S.cat, modTxt=()=>S.model==='ALL'?'All business models':S.model, carTxt=()=>S.carrier==='ALL'?'All carriers':DATA.carriers[+S.carrier];
+const scopeTxt=()=>[catTxt(),modTxt(),carTxt(),plab()].join(' | ');
+const mval=(r,mt)=>mt==='gmv'?r.g:r.s, mfmtT=mt=>mt==='gmv'?fmtCr:fmtM, mnameT=mt=>mt==='gmv'?'Brand.com GMV (INR Cr)':'Forward shipments';
+const grHTML=(c,p,lab)=>p?`<span class="${c/p-1>=0?'up':'dn'}">${c/p-1>=0?'▲':'▼'} ${pct(Math.abs(c/p-1))}</span> vs ${lab}`:null;
+
+function renderChips(){ $('chips').innerHTML=[['Period',plab()],['Category',catTxt()],['Model',modTxt()],['Carrier',carTxt()]].map(c=>`<span class="chip">${c[0]}: <b>${esc(c[1])}</b></span>`).join(''); }
+
+/* ---------- KPI tiles (click to expand) ---------- */
+const GL={M:'MoM',Q:'QoQ',Y:'YoY'};
+function yoyKey(k,t){return t==='Y'?''+(+k-1):(+k.slice(0,4)-1)+k.slice(4);}
+function yoyPeriod(){if(S.period==='ALL')return null;const y=yoyKey(S.period,S.ptype);return periods(S.ptype).includes(y)?y:null;}
+function kBase(){ // per month, filtered by category + carrier, all business models
+  const n=DATA.months.length,b={ship:Array(n).fill(0),d2c:Array(n).fill(0),gmv:Array(n).fill(0),pg:DATA.months.map(()=>new Map())};
+  for(const r of R){if(!match(r,{ignoreModel:true,ignorePeriod:true}))continue;const i=DATA.months.indexOf(r.m),p=P[r.p];b.ship[i]+=r.s;
+    if(p.model===D2C){b.d2c[i]+=r.s;b.gmv[i]+=r.g;if(!p.small&&r.g)b.pg[i].set(r.p,(b.pg[i].get(r.p)||0)+r.g);}}
+  return b;}
+const sumI=(a,ix)=>ix.reduce((x,i)=>x+a[i],0);
+const KDEF=[
+ {id:'ship',label:'Forward shipments',fmt:fmtM,kind:'abs',f:(b,ix)=>sumI(b.ship,ix)},
+ {id:'d2c',label:'D2C brand.com shipments',fmt:fmtM,kind:'abs',f:(b,ix)=>sumI(b.d2c,ix)},
+ {id:'gmv',label:'Brand.com GMV (INR Cr)',fmt:fmtCr,kind:'abs',f:(b,ix)=>sumI(b.gmv,ix)},
+ {id:'asp',label:'Avg D2C ASP (INR)',fmt:fmtN,kind:'abs',f:(b,ix)=>{const d=sumI(b.d2c,ix);return d?sumI(b.gmv,ix)/d:NaN;}},
+ {id:'d2csh',label:'D2C share of shipments',fmt:pct,kind:'pts',f:(b,ix)=>{const t=sumI(b.ship,ix);return t?sumI(b.d2c,ix)/t:NaN;}},
+ {id:'top10',label:'Top 10 D2C share of GMV',fmt:pct,kind:'pts',f:(b,ix)=>{const m=new Map();ix.forEach(i=>b.pg[i].forEach((v,k)=>m.set(k,(m.get(k)||0)+v)));const g=sumI(b.gmv,ix);if(!g)return NaN;return [...m.values()].sort((a,b)=>b-a).slice(0,10).reduce((a,b)=>a+b,0)/g;}},
+];
+const ixOf=(k,t)=>DATA.months.map((m,i)=>[m,i]).filter(([m])=>k==='ALL'||pkey(m,t)===k).map(x=>x[1]);
+function chg(cur,prev,kind){if(!isFinite(cur)||!isFinite(prev)||(kind==='abs'&&!prev))return null;return kind==='pts'?(cur-prev)*100:cur/prev-1;}
+function chgHTML(c,kind,neutral){if(c==null)return '<span style="color:var(--ink3)">n/a</span>';const up=c>=0;const t=kind==='pts'?`${up?'+':'-'}${Math.abs(c).toFixed(1)} pts`:`${up?'▲':'▼'} ${pct(Math.abs(c))}`;return `<span class="${neutral?'':(up?'up':'dn')}">${t}</span>`;}
+function renderKPIs(){
+  const b=kBase(),pp=prevPeriod(),yp=yoyPeriod(),sel=DATA.months.map(m=>S.period==='ALL'||pkey(m,S.ptype)===S.period);
+  $('kpis').innerHTML=KDEF.map(d=>{const cur=d.f(b,ixOf(S.period,S.ptype));
+    const g1=pp?chg(cur,d.f(b,ixOf(pp,S.ptype)),d.kind):null,g2=yp?chg(cur,d.f(b,ixOf(yp,S.ptype)),d.kind):null;
+    const vals=DATA.months.map((m,i)=>d.f(b,[i])),mx=Math.max(...vals.filter(isFinite),1e-9),n=vals.length,W=180,H=30,bw=Math.min(22,(W-(n-1)*3)/n);
+    const sp=`<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMid meet">`+vals.map((v,i)=>{const h=isFinite(v)?Math.max(1.5,(H-3)*v/mx):0;return `<rect x="${i*(bw+3)}" y="${H-h}" width="${bw}" height="${h}" rx="2" fill="${sel[i]?'var(--spk-on)':'var(--spk)'}"/>`;}).join('')+'</svg>';
+    const g=S.ptype==='Y'?`<span>YoY ${chgHTML(g2,d.kind)}</span>`:`<span>${GL[S.ptype]} ${chgHTML(g1,d.kind)}</span><span>YoY ${chgHTML(g2,d.kind)}</span>`;
+    return `<div class="kpi" data-k="${d.id}" title="Click to expand"><span class="open">↗</span><div class="l">${d.label}</div><div class="v">${isFinite(cur)&&cur!==0?d.fmt(cur):'-'}</div><div class="g">${g}</div>${sp}</div>`;}).join('');
+  $('kpis').querySelectorAll('.kpi').forEach(el=>el.onclick=()=>openKpi(el.dataset.k));
+}
+const KM={id:null,t:'M'};
+function openKpi(id){KM.id=id;KM.t=S.ptype;document.body.classList.add('kopen');renderKpiModal();}
+function closeKpi(){document.body.classList.remove('kopen');}
+$('kov').onclick=e=>{if(e.target.id==='kov')closeKpi();};
+function renderKpiModal(){
+  const d=KDEF.find(x=>x.id===KM.id),t=KM.t,b=kBase(),ps=periods(t);
+  const vals=ps.map(k=>d.f(b,ixOf(k,t))),pr=ps.map((k,i)=>i?chg(vals[i],vals[i-1],d.kind):null),yo=ps.map(k=>{const y=yoyKey(k,t),j=ps.indexOf(y);return j>=0?chg(vals[ps.indexOf(k)],vals[j],d.kind):null;});
+  const selK=t===S.ptype?S.period:ps[ps.length-1],si=Math.max(0,ps.indexOf(selK)),fin=vals.filter(isFinite),pk=fin.length?ps[vals.indexOf(Math.max(...fin))]:null;
+  const W=1000,H=330,ml=64,mt=34,mb=58,pw=W-ml-10,ph=H-mt-mb,nice=niceMax(Math.max(...fin,1e-9)),bw=Math.min(70,pw/ps.length*.6),gL=t==='Y'?'YoY':GL[t];
+  let c=`<svg width="100%" viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<=4;i++){const y=mt+ph-ph*i/4;c+=`<line x1="${ml}" x2="${W-10}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${ml-8}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--ink3)">${d.fmt(nice*i/4)}</text>`;}
+  ps.forEach((k,i)=>{const v=vals[i],cx=ml+pw*(i+.5)/ps.length,h=isFinite(v)?ph*v/nice:0,y=mt+ph;
+    const tip=`<b>${plabel(k,t)}</b><br>${d.label}: ${isFinite(v)?d.fmt(v):'-'}`+(t!=='Y'?`<br>${gL}: ${pr[i]==null?'n/a':chgHTML(pr[i],d.kind,true)}`:'')+`<br>YoY: ${yo[i]==null?'n/a':chgHTML(yo[i],d.kind,true)}`;
+    c+=`<g data-tip="${esc(tip)}"><rect x="${cx-bw/2-6}" y="${mt}" width="${bw+12}" height="${ph}" fill="transparent"/>`;
+    if(h>0)c+=`<path d="${topRound(cx-bw/2,y-h,bw,h,5)}" fill="${i===si?'var(--bar-on)':'var(--bar)'}"/>`;
+    c+=`<text x="${cx}" y="${y-h-8}" text-anchor="middle" font-size="12.5" font-weight="700">${isFinite(v)?d.fmt(v):''}</text>`;
+    c+=`<text x="${cx}" y="${y+18}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${plabel(k,t)}</text>`;
+    const g=t==='Y'?yo[i]:pr[i];if(g!=null){const up=g>=0;c+=`<text x="${cx}" y="${y+36}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${up?'#0a7a1f':'#c62828'}">${d.kind==='pts'?(up?'+':'-')+Math.abs(g).toFixed(1)+' pts':(up?'▲ ':'▼ ')+pct(Math.abs(g))}</text>`;}
+    c+='</g>';});
+  c+=`<text x="${ml-8}" y="${H-22}" text-anchor="end" font-size="11" fill="var(--ink3)">${gL}</text></svg>`;
+  const stat=(l,v)=>`<div><div class="l">${l}</div><div class="v">${v}</div></div>`;
+  const rows=ps.map((k,i)=>`<tr><td class="l">${plabel(k,t)}</td><td>${isFinite(vals[i])?d.fmt(vals[i]):'-'}</td>${t!=='Y'?`<td>${chgHTML(pr[i],d.kind)}</td>`:''}<td>${chgHTML(yo[i],d.kind)}</td></tr>`).reverse().join('');
+  $('kmodal').innerHTML=`<div class="kmh"><div><h2>${d.label}</h2><div class="sub" style="margin:3px 0 0;font-size:12px;color:var(--ink3)">${catTxt()} | All business models | ${carTxt()}</div></div>
+    <div style="display:flex;gap:10px;align-items:center"><div class="seg" id="kseg">${['M','Q','Y'].map(x=>`<button data-v="${x}" class="${x===t?'on':''}">${({M:'Month',Q:'Quarter',Y:'Year'})[x]}</button>`).join('')}</div><button class="kmx" id="kx">×</button></div></div>
+    <div class="kmb"><div class="kstats">${stat(plabel(ps[si],t),isFinite(vals[si])?d.fmt(vals[si]):'-')}${t!=='Y'?stat(gL+' change',chgHTML(pr[si],d.kind)):stat('Periods in data',ps.length)}${stat('YoY change',chgHTML(yo[si],d.kind))}${stat('Peak period',pk?plabel(pk,t)+' ('+d.fmt(Math.max(...fin))+')':'-')}</div>
+    ${c}
+    <h3 style="font-size:14px;margin:18px 0 8px">Period table</h3><div class="tbl" style="max-height:320px"><table><thead><tr><th class="l">Period</th><th>${d.label}</th>${t!=='Y'?`<th>${gL}</th>`:''}<th>YoY</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${ps.length<13&&t==='M'?'<div class="note" style="margin-top:10px">YoY fills in once the data has the same period from the previous year.</div>':''}</div>`;
+  $('kx').onclick=closeKpi;
+  $('kseg').querySelectorAll('button').forEach(x=>x.onclick=()=>{KM.t=x.dataset.v;renderKpiModal();});
+}
+
+/* ---------- Trend ---------- */
+function topRound(x,y,w,h,r){r=Math.min(r,h,w/2);return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`;}
+function niceMax(m){const e=Math.pow(10,Math.floor(Math.log10(m)));for(const f of[1,1.2,1.5,2,2.5,3,4,5,6,8,10])if(f*e>=m)return f*e;return 10*e;}
+function renderTrend(){
+  const ps=periods(S.ptype),v=ps.map(()=>[0,0]);
+  const mt=useMetric('trend'),mfmt=mfmtT(mt);for(const r of R){if(!match(r,{ignorePeriod:true}))continue;v[ps.indexOf(pkey(r.m,S.ptype))][r.c]+=mval(r,mt);}
+  $('trendTitle').textContent=mnameT(mt)+' by '+({M:'month',Q:'quarter',Y:'year'})[S.ptype];
+  $('trendSub').textContent=[catTxt(),modTxt(),carTxt()].join(' | ')+' | Click a bar to select the period';
+  const W=Math.max(480,$('trend').clientWidth||800),H=270,ml=54,mb=30,mtp=24,pw=W-ml-10,ph=H-mb-mtp;
+  const tot=v.map(x=>x[0]+x[1]),nice=niceMax(Math.max(...tot,1)),fmt=mfmt;
+  const bw=Math.min(86,pw/ps.length*0.5);
+  let s=`<svg width="100%" viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<=4;i++){const y=mtp+ph-ph*i/4;s+=`<line x1="${ml}" x2="${W-10}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${ml-8}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--ink3)">${fmt(nice*i/4)}</text>`;}
+  ps.forEach((k,i)=>{const cx=ml+pw*(i+.5)/ps.length,x=cx-bw/2,y=mtp+ph,h0=ph*v[i][0]/nice,h1=ph*v[i][1]/nice,sel=S.period===k||S.period==='ALL';
+    const g=i>0&&tot[i-1]?tot[i]/tot[i-1]-1:null;
+    const tip=`<b>${plabel(k,S.ptype)}</b><br>${DATA.carriers[0]}: ${fmt(v[i][0])} (${pct(v[i][0]/tot[i])})<br>${DATA.carriers[1]}: ${fmt(v[i][1])} (${pct(v[i][1]/tot[i])})<br>Total: <b>${fmt(tot[i])}</b>`+(g!=null?`<br>vs prior: ${g>=0?'+':''}${pct(g)}`:'');
+    s+=`<g data-tip="${esc(tip)}" data-period="${k}" style="cursor:pointer;opacity:${sel?1:.45}"><rect x="${x-10}" y="${mtp}" width="${bw+20}" height="${ph}" fill="transparent"/>`;
+    if(h0>0)s+=h1>0?`<rect x="${x}" y="${y-h0}" width="${bw}" height="${h0}" fill="#6aabf1"/>`:`<path d="${topRound(x,y-h0,bw,h0,4)}" fill="#6aabf1"/>`;
+    if(h1>0)s+=`<path d="${topRound(x,y-h0-h1,bw,Math.max(h1-2,.5),4)}" fill="#f9a273"/>`;
+    s+=`<text x="${cx}" y="${y-h0-h1-8}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">${fmt(tot[i])}</text>`;
+    if(g!=null)s+=`<text x="${cx}" y="${y-h0-h1-23}" text-anchor="middle" font-size="11" font-weight="600" fill="${g>=0?'#0a7a1f':'#c62828'}">${g>=0?'▲':'▼'} ${pct(Math.abs(g))}</text>`;
+    s+=`<text x="${cx}" y="${H-9}" text-anchor="middle" font-size="12" fill="var(--ink2)">${plabel(k,S.ptype)}</text></g>`;});
+  $('trend').innerHTML=s+'</svg>';
+  $('trend').querySelectorAll('g[data-period]').forEach(g=>g.onclick=()=>{S.period=g.dataset.period;$('period').value=S.period;render();});
+}
+
+/* ---------- Bars ---------- */
+function hbars(el,items,sel,fmt,total,onClick,extra){
+  if(!items.length){el.innerHTML='<div class="empty">No data in this selection</div>';return;}
+  const max=Math.max(...items.map(x=>x[1])),anySel=items.some(x=>x[0]===sel);
+  el.innerHTML=items.map(([k,v])=>`<div class="hbar ${k===sel?'sel':''} ${anySel&&k!==sel?'dim':''}" data-k="${esc(k)}" data-tip="${esc(`<b>${esc(k)}</b><br>${fmt(v)} | ${pct(v/total)} of total`+(extra?extra(k):''))}"><div class="nm">${esc(k)}</div><div class="t"><div class="b" style="width:${100*v/max}%"></div></div><div class="n">${fmt(v)} <span>${pct(v/total)}</span></div></div>`).join('');
+  el.querySelectorAll('.hbar').forEach(d=>d.onclick=()=>onClick(d.dataset.k));
+}
+function renderMixes(){
+  const mm=new Map();let t=0;
+  for(const r of R){if(!match(r,{ignoreModel:true}))continue;const k=P[r.p].model;mm.set(k,(mm.get(k)||0)+r.s);t+=r.s;}
+  $('modelSub').textContent='Forward shipments | '+[catTxt(),carTxt(),plab()].join(' | ');
+  hbars($('modelMix'),[...mm].sort((a,b)=>b[1]-a[1]),S.model,fmtM,t,k=>{S.model=S.model===k?'ALL':k;render();});
+  const cm=new Map(),cs=new Map();let ct=0;
+  const mt=useMetric('cat'),mfmt=mfmtT(mt);for(const r of R){if(!match(r,{ignoreCat:true}))continue;const v=mval(r,mt),k=P[r.p].cat;cs.set(k,(cs.get(k)||0)+r.s);if(!v)continue;cm.set(k,(cm.get(k)||0)+v);ct+=v;}
+  $('catTitle').textContent=mt==='gmv'?'Brand.com GMV by category (INR Cr)':'Forward shipments by category';
+  $('catSub').textContent=[modTxt(),carTxt(),plab()].join(' | ')+' | Click a bar to filter by category';
+  hbars($('catMix'),[...cm].sort((a,b)=>b[1]-a[1]),S.cat,mfmt,ct,k=>{S.cat=S.cat===k?'ALL':k;render();},
+    mt==='gmv'?k=>`<br>Avg ASP: INR ${fmtN(cm.get(k)/cs.get(k))}`:null);
+}
+function renderCarrier(){
+  const m=new Map();
+  for(const r of R){if(!match(r,{ignoreCat:true,ignoreCarrier:true}))continue;const k=P[r.p].cat;let a=m.get(k);if(!a){a=[0,0];m.set(k,a);}a[r.c]+=r.s;}
+  const items=[...m].map(([k,a])=>[k,a,a[0]+a[1]]).sort((x,y)=>y[2]-x[2]);
+  $('carSub').textContent='Forward shipments | '+[modTxt(),plab()].join(' | ');
+  if(!items.length){$('carMix').innerHTML='<div class="empty">No data</div>';return;}
+  $('carMix').innerHTML=`<div class="stack" style="font-size:11px;color:var(--ink3);padding-bottom:0"><div></div><div></div><div style="text-align:right">${esc(DATA.carriers[1]||'')}</div></div>`+items.map(([k,a,t])=>{const d=a[0]/t,x=a[1]/t;
+    return `<div class="stack" style="${k===S.cat?'font-weight:700':''}" data-tip="${esc(`<b>${esc(k)}</b><br>${DATA.carriers[0]}: ${fmtM(a[0])} (${pct(d)})<br>${DATA.carriers[1]}: ${fmtM(a[1])} (${pct(x)})`)}"><div class="nm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(k)}</div>
+      <div class="t">${d>0?`<div style="width:${d*100}%;background:#6aabf1"></div>`:''}${x>0?`<div style="width:${x*100}%;background:#f9a273"></div>`:''}</div><div style="text-align:right;font-variant-numeric:tabular-nums">${pct(x)}</div></div>`;}).join('');
+}
+
+/* ---------- Player aggregation ---------- */
+function playerAgg(){
+  const pp=prevPeriod(),yp=yoyPeriod(),agg=new Map(),nM=DATA.months.length;
+  const get=i=>{let a=agg.get(i);if(!a){a={i,s:0,g:0,c:[0,0],ps:0,pg:0,ys:0,yg:0,mo:Array(nM).fill(0),mg:Array(nM).fill(0)};agg.set(i,a);}return a;};
+  for(const r of R){
+    if(match(r,{ignorePeriod:true})){const a=get(r.p),mi=DATA.months.indexOf(r.m);a.mo[mi]+=r.s;a.mg[mi]+=r.g;}
+    if(match(r)){const a=get(r.p);a.s+=r.s;a.g+=r.g;a.c[r.c]+=r.s;}
+    if(pp&&match(r,{period:pp})){const a=get(r.p);a.ps+=r.s;a.pg+=r.g;}
+    if(yp&&match(r,{period:yp})){const a=get(r.p);a.ys+=r.s;a.yg+=r.g;}}
+  const rows=[...agg.values()];
+  rows.forEach(a=>{const p=P[a.i];Object.assign(a,{name:p.name,cat:p.cat,model:p.model,asp:p.asp,basis:p.basis,small:p.small,dlsh:a.s?a.c[0]/a.s:0,
+    on:a.c[0]&&a.c[1]?'Both':a.c[0]?DATA.carriers[0]:a.c[1]?DATA.carriers[1]:'-'});});
+  return {rows,pp,yp};
+}
+function byMetric(PA,mt){ // returns all rows with val/share/growth for the chosen measure, plus ranked list
+  const rows=PA.rows.map(a=>{const val=mt==='gmv'?a.g:a.s,pval=mt==='gmv'?a.pg:a.ps,yval=mt==='gmv'?a.yg:a.ys;
+    return {...a,val,pval,yval,gr:PA.pp&&pval?val/pval-1:null,yoy:PA.yp&&yval?val/yval-1:null};});
+  const total=rows.reduce((x,a)=>x+a.val,0);rows.forEach(a=>a.share=total?a.val/total:0);
+  const ranked=rows.filter(a=>a.val>0&&(S.incSmall||!a.small)).sort((a,b)=>b.val-a.val);ranked.forEach((a,i)=>a.rank=i+1);
+  return {rows,ranked,total};
+}
+const gTxt=g=>g==null?'<span style="color:var(--ink3)">n/a</span>':`<span class="${g>=0?'up':'dn'}">${g>=0?'▲':'▼'} ${pct(Math.abs(g))}</span>`;
+
+/* ---------- Movers ---------- */
+function renderMovers(PA){
+  const el=$('movers'),mt=useMetric('mv'),mfmt=mfmtT(mt);
+  if(!PA.pp){$('mvSub').textContent='Biggest gains and losses vs the previous period';el.innerHTML=`<div class="empty">The data has no period before ${plab()}. Switch "View by" to Month to compare months, or upload more months.</div>`;return;}
+  const rows=byMetric(PA,mt).rows.filter(a=>!a.small&&(a.val>0||a.pval>0)).map(a=>({...a,d:a.val-a.pval}));
+  const up=rows.filter(a=>a.d>0).sort((a,b)=>b.d-a.d).slice(0,S.mvN),dn=rows.filter(a=>a.d<0).sort((a,b)=>a.d-b.d).slice(0,S.mvN);
+  const mx=Math.max(1,...up.map(a=>a.d),...dn.map(a=>-a.d));
+  $('mvSub').textContent=`Change in ${mt==='gmv'?'GMV (INR Cr)':'forward shipments'}, ${plab()} vs ${plabel(PA.pp,S.ptype)} | ${[catTxt(),modTxt(),carTxt()].join(' | ')}`;
+  const line=(a,col)=>`<div class="mv" data-i="${a.i}" data-tip="${esc(`<b>${esc(a.name)}</b><br>${plabel(PA.pp,S.ptype)}: ${mfmt(a.pval)}<br>${plab()}: ${mfmt(a.val)}<br>Change: ${a.d>=0?'+':'-'}${mfmt(Math.abs(a.d))}`+(a.pval?` (${a.d>=0?'+':''}${pct(a.d/a.pval)})`:' (new)'))}"><div class="nm">${esc(a.name)}</div><div class="t"><div style="width:${100*Math.abs(a.d)/mx}%;background:${col};border-radius:0 4px 4px 0"></div></div><div style="text-align:right;font-variant-numeric:tabular-nums" class="${a.d>=0?'up':'dn'}">${a.d>=0?'+':'-'}${mfmt(Math.abs(a.d))}</div></div>`;
+  el.innerHTML=`<div class="movers"><div><h3>Gainers</h3>${up.map(a=>line(a,'#6aabf1')).join('')||'<div class="empty">None</div>'}</div><div><h3>Decliners</h3>${dn.map(a=>line(a,'#f39a9a')).join('')||'<div class="empty">None</div>'}</div></div>`;
+  el.querySelectorAll('.mv').forEach(d=>d.onclick=()=>openDrawer(+d.dataset.i));
+}
+
+/* ---------- Heatmap ---------- */
+function renderHeat(PA){
+  const mt=useMetric('hm'),mfmt=mfmtT(mt),top=byMetric(PA,mt).ranked.slice(0,S.hmN),ms=DATA.months;
+  $('hmTitle').textContent=`Monthly ${mt==='gmv'?'GMV (INR Cr)':'forward shipments'}: top ${top.length} players`;
+  $('hmSub').textContent=[catTxt(),modTxt(),carTxt()].join(' | ')+' | Ranked on '+plab()+' | Shade = month vs the player\'s own peak month';
+  if(!top.length){$('heat').innerHTML='<div class="empty">No data</div>';return;}
+  let h='<table><thead><tr><th class="l">Player</th>'+ms.map(m=>`<th>${plabel(m,'M')}</th>`).join('')+'<th>First to last</th></tr></thead><tbody>';
+  for(const a of top){const vals=mt==='gmv'?a.mg:a.mo,mx=Math.max(...vals,1),f=vals.find(v=>v>0)||0,l=vals[vals.length-1],ch=f?l/f-1:null;
+    h+=`<tr data-i="${a.i}"><td class="l" style="white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis"><b>${esc(a.name)}</b></td>`+vals.map((v,i)=>{const t=v/mx;return `<td class="c" style="background:${v?rampC(t*.999*0.58):'#f5f6f8'};color:var(--ink)" data-tip="${esc(`<b>${esc(a.name)}</b><br>${plabel(ms[i],'M')}: ${mfmt(v)}`)}">${v?mfmt(v):'-'}</td>`;}).join('')
+     +`<td>${gTxt(ch)}</td></tr>`;}
+  $('heat').innerHTML=h+'</tbody></table>';
+  $('heat').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>openDrawer(+tr.dataset.i));
+}
+
+/* ---------- Players table: all players, scroll to load ---------- */
+let TBL={list:[],shown:0,mt:'gmv',maxSh:1};
+function renderTable(PA){
+  const mt=useMetric('tbl'),q=S.search.trim().toLowerCase(),M=byMetric(PA,mt);
+  let list=q?M.ranked.filter(a=>a.name.toLowerCase().includes(q)):M.ranked;
+  if(S.sort){const k=S.sort;list=[...list].sort((a,b)=>{const x=a[k],y=b[k];if(x==null)return 1;if(y==null)return -1;return(typeof x==='string'?x.localeCompare(y):x-y)*S.sortDir;});}
+  TBL={list,shown:0,mt,maxSh:Math.max(...list.map(a=>a.share),1e-9)};
+  const what=S.model===D2C||(S.model==='ALL'&&mt==='gmv')?'D2C brand.com players':'Players';
+  $('tblTitle').textContent=`${what} by ${mt==='gmv'?'GMV':'forward shipments'} (${fmtN(list.length)}${q?' matching':''})`;
+  $('tblSub').textContent=scopeTxt()+(PA.pp?` | ${GL[S.ptype]} vs ${plabel(PA.pp,S.ptype)}`:'')+' | Scroll for all players | Click a header to sort, a row for detail';
+  if(!list.length){$('tbl').innerHTML='<div class="empty">No players in this selection</div>';return;}
+  const cols=[['rank','#'],['name','Player','l'],['cat','Category','l'],['model','Business model','l'],['on','Present on'],['s','Forward shipments'],['asp','ASP (INR)'],['g','GMV (INR Cr)'],['share','Share of '+(mt==='gmv'?'GMV':'shipments')],...(S.ptype==='Y'?[]:[['gr',GL[S.ptype]]]),['yoy','YoY']];
+  $('tbl').innerHTML='<table><thead><tr>'+cols.map(c=>`<th class="${c[2]||''}" data-k="${c[0]}">${c[1]}${S.sort===c[0]?(S.sortDir>0?' ▲':' ▼'):''}</th>`).join('')+'</tr></thead><tbody id="tbody"></tbody></table><div id="tmore" class="note" style="text-align:center;padding:8px"></div>';
+  $('tbl').querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(k==='spark')return;if(S.sort===k)S.sortDir*=-1;else{S.sort=k;S.sortDir=['name','cat','model','on'].includes(k)?1:-1;}renderTable(PA);});
+  $('tbl').scrollTop=0; moreRows();
+}
+function rowHTML(a){const mt=TBL.mt,vals=mt==='gmv'?a.mg:a.mo,mx=Math.max(...vals,1);
+  const sp=`<svg width="64" height="20">${vals.map((v,i)=>{const hh=Math.max(1,18*v/mx);return `<rect x="${i*(64/vals.length)}" y="${20-hh}" width="${64/vals.length-2}" height="${hh}" rx="1.5" fill="var(--bar)"/>`;}).join('')}</svg>`;
+  return `<tr data-i="${a.i}"><td><span class="rk ${a.rank<=3?'t3':''}">${a.rank}</span></td><td class="l"><b>${esc(a.name)}</b></td><td class="l">${esc(a.cat)}</td><td class="l"><span class="tag">${esc(a.model)}</span></td><td>${a.on}</td><td>${fmtN(a.s)}</td><td>${a.asp&&a.model===D2C?fmtN(a.asp):'-'}</td><td>${a.g?fmtCr(a.g):'-'}</td>`
+   +`<td><div class="share">${pct(a.share)}<i style="width:${56*a.share/TBL.maxSh}px"></i></div></td>${S.ptype==='Y'?'':`<td>${gTxt(a.gr)}</td>`}<td>${gTxt(a.yoy)}</td></tr>`;}
+function moreRows(){const tb=$('tbody');if(!tb)return;const n=Math.min(TBL.list.length,TBL.shown+150);
+  tb.insertAdjacentHTML('beforeend',TBL.list.slice(TBL.shown,n).map(rowHTML).join(''));
+  tb.querySelectorAll('tr:not([data-w])').forEach(tr=>{tr.dataset.w=1;tr.onclick=()=>openDrawer(+tr.dataset.i);});
+  TBL.shown=n;$('tmore').textContent=n<TBL.list.length?`Showing ${fmtN(n)} of ${fmtN(TBL.list.length)} - scroll to load more`:`All ${fmtN(n)} players shown`;}
+$('tbl').addEventListener('scroll',()=>{const t=$('tbl');if(t.scrollTop+t.clientHeight>t.scrollHeight-200&&TBL.shown<TBL.list.length)moreRows();});
+
+/* ---------- Drill-down drawer ---------- */
+function openDrawer(i){
+  const p=P[i],ms=DATA.months,mc=ms.map(()=>[0,0]),mr=ms.map(()=>[0,0]);
+  for(const r of R){if(r.p!==i)continue;const k=ms.indexOf(r.m);mc[k][r.c]+=r.s;if(r.rto!=null){mr[k][0]+=r.rto;mr[k][1]+=r.s;}}
+  const tot=mc.map(x=>x[0]+x[1]),all=tot.reduce((a,b)=>a+b,0),rtoAll=mr.reduce((a,b)=>a+b[0],0),dlAll=mr.reduce((a,b)=>a+b[1],0);
+  // rank within category, same model, selected period, all carriers
+  const sel=new Map();for(const r of R){const q=P[r.p];if(q.cat!==p.cat||q.model!==p.model||q.small)continue;if(S.period!=='ALL'&&pkey(r.m,S.ptype)!==S.period)continue;sel.set(r.p,(sel.get(r.p)||0)+(p.model===D2C&&p.asp?r.g:r.s));}
+  const rk=[...sel].sort((a,b)=>b[1]-a[1]),pos=rk.findIndex(x=>x[0]===i)+1,cTot=rk.reduce((a,b)=>a+b[1],0),mine=sel.get(i)||0;
+  const gmv=p.model===D2C&&p.asp?all*p.asp:0;
+  const W=500,H=200,ml=44,mt=22,mb=26,pw=W-ml-8,ph=H-mt-mb,nice=niceMax(Math.max(...tot,1)),bw=Math.min(60,pw/ms.length*.55);
+  let c=`<svg width="100%" viewBox="0 0 ${W} ${H}">`;
+  for(let k=0;k<=3;k++){const y=mt+ph-ph*k/3;c+=`<line x1="${ml}" x2="${W-8}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${ml-6}" y="${y+4}" text-anchor="end" font-size="10.5" fill="var(--ink3)">${fmtM(nice*k/3)}</text>`;}
+  ms.forEach((m,k)=>{const cx=ml+pw*(k+.5)/ms.length,x=cx-bw/2,y=mt+ph,h0=ph*mc[k][0]/nice,h1=ph*mc[k][1]/nice;
+    c+=`<g data-tip="${esc(`<b>${plabel(m,'M')}</b><br>${DATA.carriers[0]}: ${fmtN(mc[k][0])}<br>${DATA.carriers[1]}: ${fmtN(mc[k][1])}`)}">`;
+    if(h0>0)c+=h1>0?`<rect x="${x}" y="${y-h0}" width="${bw}" height="${h0}" fill="#6aabf1"/>`:`<path d="${topRound(x,y-h0,bw,h0,4)}" fill="#6aabf1"/>`;
+    if(h1>0)c+=`<path d="${topRound(x,y-h0-h1,bw,Math.max(h1-2,.5),4)}" fill="#f9a273"/>`;
+    c+=`<text x="${cx}" y="${y-h0-h1-6}" text-anchor="middle" font-size="11.5" font-weight="700">${fmtM(tot[k])}</text><text x="${cx}" y="${H-8}" text-anchor="middle" font-size="11.5" fill="var(--ink2)">${plabel(m,'M')}</text></g>`;});
+  c+='</svg>';
+  const rtoRow=ms.map((m,k)=>`<td>${mr[k][1]?pct(mr[k][0]/mr[k][1]):'-'}</td>`).join('');
+  $('drawer').innerHTML=`<div class="dh"><button class="x" id="dx">×</button><h2>${esc(p.name)}</h2><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip">${esc(p.cat)}</span><span class="chip">${esc(p.model)}</span>${p.asp&&p.model===D2C?`<span class="chip">ASP INR ${fmtN(p.asp)} (${esc(p.basis||'')})</span>`:''}</div></div>
+  <div class="dbody"><div class="note" style="margin-bottom:10px">All months in the data, all carriers. Rank and share are for ${plab()}.</div>
+  <div class="dk"><div><div class="l">Forward shipments</div><div class="v">${fmtM(all)}</div></div><div><div class="l">Brand.com GMV (INR Cr)</div><div class="v">${gmv?fmtCr(gmv):'-'}</div></div><div><div class="l">Latest MoM growth</div><div class="v" style="font-size:17px">${tot.length>1&&tot[tot.length-2]?gTxt(tot[tot.length-1]/tot[tot.length-2]-1):'-'}</div></div>
+  <div><div class="l">Rank in ${esc(p.cat)}</div><div class="v">${pos?'#'+pos+' <span style="font-size:12px;color:var(--ink3)">of '+fmtN(rk.length)+'</span>':'-'}</div></div><div><div class="l">Share of category ${p.model===D2C&&p.asp?'GMV':'shipments'}</div><div class="v">${cTot?pct(mine/cTot):'-'}</div></div><div><div class="l">Delhivery share</div><div class="v">${all?pct(mc.reduce((a,b)=>a+b[0],0)/all):'-'}</div></div></div>
+  <h3>Monthly forward shipments by carrier</h3><div class="legend" style="margin-bottom:4px"><span><span class="sw" style="background:#6aabf1"></span>${DATA.carriers[0]}</span><span><span class="sw" style="background:#f9a273"></span>${DATA.carriers[1]}</span></div>${c}
+  <h3>Monthly detail</h3><table><thead><tr><th class="l">Metric</th>${ms.map(m=>`<th>${plabel(m,'M')}</th>`).join('')}</tr></thead><tbody>
+  <tr><td class="l">Forward shipments</td>${tot.map(v=>`<td>${fmtN(v)}</td>`).join('')}</tr>
+  ${gmv?`<tr><td class="l">GMV (INR Cr)</td>${tot.map(v=>`<td>${fmtCr(v*p.asp)}</td>`).join('')}</tr>`:''}
+  <tr><td class="l">MoM growth</td>${tot.map((v,k)=>`<td>${k&&tot[k-1]?gTxt(v/tot[k-1]-1):'<span style="color:var(--ink3)">n/a</span>'}</td>`).join('')}</tr>
+  <tr><td class="l">YoY growth</td>${ms.map((m,k)=>{const y=ms.indexOf(yoyKey(m,'M'));return `<td>${y>=0&&tot[y]?gTxt(tot[k]/tot[y]-1):'<span style="color:var(--ink3)">n/a</span>'}</td>`;}).join('')}</tr></tbody></table>
+  <div style="margin-top:16px;display:flex;gap:8px"><button class="btn" id="dcat">Show ${esc(p.cat)} ${esc(p.model)} players</button></div></div>`;
+  document.body.classList.add('open');
+  $('dx').onclick=closeDrawer;
+  $('dcat').onclick=()=>{S.cat=p.cat;S.model=p.model;closeDrawer();render();};
+}
+function closeDrawer(){document.body.classList.remove('open');}
+$('ov').onclick=closeDrawer;document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();closeKpi();}});
+
+/* ---------- CSV ---------- */
+function toCSV(rows){return rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',')).join('\n');}
+function dl(name,text){const b=new Blob([text],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+$('btnData').onclick=()=>{const out=[['Player','Month','Carrier','Category','Business Model','Forward Shipments','ASP']];
+  for(const r of DATA.rows){const p=DATA.players[r[0]];out.push([p[0],DATA.months[r[1]],DATA.carriers[r[2]],p[1],p[2],r[3],p[3]]);}dl('dashboard_data.csv',toCSV(out));};
+$('btnTbl').onclick=()=>{const out=[['Rank','Player','Category','Business Model','Present On','Forward Shipments','ASP (INR)','GMV (INR Cr)','Share','Growth vs Prior Period','YoY']];
+  for(const a of TBL.list)out.push([a.rank,a.name,a.cat,a.model,a.on,a.s,a.model===D2C?a.asp:'',a.g?(a.g/1e7).toFixed(2):'',(a.share*100).toFixed(2)+'%',a.gr==null?'':(a.gr*100).toFixed(1)+'%',a.yoy==null?'':(a.yoy*100).toFixed(1)+'%']);
+  dl('top_players_'+scopeTxt().replace(/[^A-Za-z0-9]+/g,'_')+'.csv',toCSV(out));};
+function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++;}else q=false;}else f+=c;}
+  else if(c=='"')q=true;else if(c==','){row.push(f);f='';}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);rows.push(row);row=[];f='';}else f+=c;}
+  if(f!==''||row.length){row.push(f);rows.push(row);}return rows.filter(r=>r.some(x=>x.trim()!==''));}
+function normMonth(v){v=(v||'').trim();let m=v.match(/^(\d{4})[-\/](\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0');
+  m=v.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0');
+  m=v.match(/^([A-Za-z]{3})[A-Za-z]*[\s'\-]*(\d{2,4})$/);if(m){const mo=MN.findIndex(x=>x.toLowerCase()===m[1].toLowerCase()),y=m[2].length==2?'20'+m[2]:m[2];if(mo>=0)return y+'-'+String(mo+1).padStart(2,'0');}return null;}
+$('btnUpload').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{
+  try{const rows=parseCSV(rd.result),hd=rows[0].map(x=>x.trim().toLowerCase()),ix=n=>hd.findIndex(h=>n.includes(h));
+    const iP=ix(['player']),iM=ix(['month']),iC=ix(['carrier']),iCat=ix(['category']),iMd=ix(['business model','model']),iS=ix(['forward shipments','shipments']),iA=ix(['asp','asp (inr)']),iR=ix(['rto']);
+    if([iP,iM,iC,iCat,iMd,iS].some(x=>x<0))throw 'Missing columns. Need: Player, Month, Carrier, Category, Business Model, Forward Shipments, ASP';
+    const pl=new Map(),car=[],mon=new Set(),out=[];let bad=0;const num=x=>x==null||String(x).trim()===''?null:+String(x).replace(/,/g,'');
+    for(const r of rows.slice(1)){const m=normMonth(r[iM]),s=num(r[iS]);if(!m||!isFinite(s)){bad++;continue;}
+      const n=r[iP].trim();if(!pl.has(n)){const asp=iA>=0?num(r[iA]):null;pl.set(n,[n,r[iCat].trim()||'Others',r[iMd].trim()||'Unclassified',isFinite(asp)?asp:null,asp?'From upload':'']);}
+      const c=r[iC].trim();if(!car.includes(c))car.push(c);mon.add(m);const rt=iR>=0?num(r[iR]):null;out.push([n,m,c,s,isFinite(rt)?rt:null]);}
+    const names=[...pl.keys()],months=[...mon].sort(),idx=new Map(names.map((n,i)=>[n,i]));
+    DATA={label:f.name+' (uploaded)',months,carriers:car.slice(0,2),players:names.map(n=>pl.get(n)),rows:out.filter(r=>car.indexOf(r[2])<2).map(r=>[idx.get(r[0]),months.indexOf(r[1]),car.indexOf(r[2]),r[3],r[4]])};
+    S.period=null;S.sort=null;prep();render();if(bad||car.length>2)alert((bad?bad+' rows skipped (unreadable month or shipments). ':'')+(car.length>2?'Only the first two carriers are shown.':''));
+  }catch(err){alert('Could not read file: '+err);}};rd.readAsText(f);e.target.value='';};
+
+/* ---------- Wiring ---------- */
+function seg(id,key,after){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{S[key]=b.dataset.v;if(after)after();render();});}
+seg('ptype','ptype',()=>{S.period=null;setPeriods();});
+$('period').onchange=e=>{S.period=e.target.value;render();};
+$('cat').onchange=e=>{S.cat=e.target.value;render();};
+$('model').onchange=e=>{S.model=e.target.value;render();};
+$('carrier').onchange=e=>{S.carrier=e.target.value;render();};
+document.querySelectorAll('[data-lm]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.disabled)return;S.lm[g.dataset.lm]=b.dataset.v;if(g.dataset.lm==='tbl')S.sort=null;render();}));
+$('mvN').onchange=e=>{S.mvN=+e.target.value;render();};
+$('hmN').onchange=e=>{S.hmN=+e.target.value;render();};
+$('search').oninput=e=>{S.search=e.target.value;renderTable(playerAgg());};
+$('incSmall').onchange=e=>{S.incSmall=e.target.checked;render();};
+$('reset').onclick=()=>{Object.assign(S,JSON.parse(JSON.stringify(DEF)));setPeriods();render();};
+const tip=$('tip');
+document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.style.opacity=0;return;}tip.innerHTML=t.dataset.tip;tip.style.opacity=1;
+  const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=Math.min(e.clientY+14,innerHeight-tip.offsetHeight-8);tip.style.left=x+'px';tip.style.top=y+'px';});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,150);});
+function render(){syncControls();setPeriods();renderChips();renderKPIs();renderTrend();renderMixes();
+  const showCat=S.cat==='ALL';$('catRow').classList.toggle('hide',!showCat);if(showCat)renderCarrier();
+  const PA=playerAgg();renderMovers(PA);renderHeat(PA);renderTable(PA);}
+/* ---------- months uploaded in the Cartway portal (Delhivery raw Expert file), added after the built-in months ---------- */
+(function(){try{const X=JSON.parse(localStorage.getItem('cartway-d2c-months-v1')||'{}');const last=DATA.months[DATA.months.length-1];
+  const add=Object.keys(X).filter(m=>m>'2026-10').sort().filter(m=>{const i=DATA.months.indexOf(m);return i<0||!DATA.rows.some(r=>r[1]===i&&r[2]===0);});if(!add.length)return;
+  const idx=new Map(DATA.players.map((p,i)=>[p[0],i]));
+  for(const m of add){let mi=DATA.months.indexOf(m);if(mi<0){DATA.months.push(m);mi=DATA.months.length-1;}
+    for(const [n,f,r] of X[m].rows){let i=idx.get(n);if(i==null){DATA.players.push([n,'Others','Unclassified',null,'']);i=DATA.players.length-1;idx.set(n,i);}DATA.rows.push([i,mi,0,f,r]);}}
+  const ML=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  DATA.label+=' + Delhivery '+add.map(m=>ML[+m.slice(5)-1]+"'"+m.slice(2,4)).join(', ')+' (raw file uploaded in the portal)';
+}catch(e){console.warn('portal months not added',e);}})();
+prep();render();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+import { chromium } from "playwright";
+const SP = "C:/Users/DikshantGaur/AppData/Local/Temp/claude/e354fdaf5c7324e4/f765a60d-6fd2-4001-9d87-9b232e647e59/scratchpad/nov";
+const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 }, acceptDownloads: true }); const p = await ctx.newPage();
+const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+await p.goto("http://127.0.0.1:5180/", { waitUntil: "networkidle", timeout: 240000 });
+await p.waitForTimeout(1500);
+await p.locator('input[type=file][accept=".xlsx,.xlsm,.xls"]').first().setInputFiles("01_Inputs/Demand & Masters/Elogistics data format- Oct'26 (1).xlsx");
+await p.waitForSelector("#treat-as-month", { timeout: 60000 });
+await p.selectOption("#treat-as-month", "2026-11");
+await p.waitForTimeout(1500);
+const txt = async (re) => (await p.locator("body").innerText()).split("\n").filter((l) => re.test(l)).slice(0, 6);
+console.log(await txt(/Delhivery|Xpressbees|unavailable|base =/));
+const useCalc = p.getByRole("button", { name: /Use calculated total/ });
+if (await useCalc.count()) { await useCalc.click(); await p.waitForTimeout(800); }
+console.log(await txt(/unavailable|Demand Nov|Supply − Demand/));
+await p.screenshot({ path: "05_Scripts/portal_tests/mainnov.png", fullPage: false });
+const btn = p.getByRole("button", { name: /Download Master Sheet Nov/ });
+console.log("buttons:", await btn.allInnerTexts());
+const dlp = p.waitForEvent("download", { timeout: 240000 });
+await btn.first().click();
+const d = await dlp; const out = SP + "/dl/" + d.suggestedFilename(); await d.saveAs(out); console.log("saved", out);
+console.log("errors", errs.slice(0, 5)); await b.close();

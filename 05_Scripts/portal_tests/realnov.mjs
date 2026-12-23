@@ -1,0 +1,21 @@
+import { chromium } from "playwright";
+const OUT = "C:/Users/DikshantGaur/AppData/Local/Temp/claude/e354fdaf5c7324e4/f765a60d-6fd2-4001-9d87-9b232e647e59/scratchpad/nov/dl_real";
+const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 }, acceptDownloads: true }); const p = await ctx.newPage();
+const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+const saved = []; p.on("download", async (d) => { const f = OUT + "/" + d.suggestedFilename(); await d.saveAs(f); saved.push(d.suggestedFilename()); });
+await p.goto("http://127.0.0.1:5180/", { waitUntil: "networkidle", timeout: 600000 });
+await p.waitForTimeout(1500);
+await p.locator('input[type=file][accept=".xlsx,.xlsm,.xls"]').first().setInputFiles("01_Inputs/Demand & Masters/Elogistics data format- Nov'26.xlsx");
+await p.waitForSelector("#treat-as-month", { timeout: 60000 });
+await p.selectOption("#treat-as-month", "2026-11");
+await p.waitForTimeout(1500);
+const useCalc = p.getByRole("button", { name: /Use calculated total/ }); if (await useCalc.count()) { await useCalc.click(); await p.waitForTimeout(800); }
+await p.getByRole("button", { name: /^Shadowfax$/ }).first().click(); await p.waitForTimeout(300);
+await p.locator("text=PLAYER ROWS").first().scrollIntoViewIfNeeded(); await p.screenshot({ path: "05_Scripts/portal_tests/rows_nov_real.png" });
+await p.getByRole("button", { name: /Build all Nov'26 files/ }).click();
+await p.waitForSelector("text=/Downloaded .*Copies saved|Full build failed/", { timeout: 600000 });
+await p.waitForTimeout(4000);
+const box = await p.locator("text=/Downloaded .*Copies saved|Full build failed/").first().innerText();
+console.log(box.slice(0, 600)); console.log((await p.locator("text=/Client File:/").allInnerTexts().catch(() => [])).join(" | ").slice(0, 800)); console.log("saved:", saved);
+await p.locator("text=/Downloaded .*Copies saved/").first().scrollIntoViewIfNeeded().catch(() => {}); await p.screenshot({ path: "05_Scripts/portal_tests/full_nov_real.png" });
+console.log("errors", errs.slice(0, 5)); await b.close();

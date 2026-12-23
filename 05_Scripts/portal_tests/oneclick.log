@@ -1,0 +1,9 @@
+checklist: ✓ Input: 48 players (GMV, AOV, ASP, cancellations, RVP, RTO) | ✓ Delhivery Nov'26: your finalised master | ✓ Xpressbees Nov'26: your finalised master | • Total shipments: not in the input — the calculated 550.68 Mn will be used
+result: Done: eLogistics_Mastersheet_Final_AJ VF (1) - All players Nov26.xlsx · Logistics Demand_FY26 - Nov26.xlsx · eLogistics Datamodel_Final - Nov26.xlsx · eLogistics_Mastersheet_Final_AJ VF (1) - Client File Nov26.xlsx.
+saved: [
+  'eLogistics_Mastersheet_Final_AJ VF (1) - All players Nov26.xlsx',
+  'Logistics Demand_FY26 - Nov26.xlsx',
+  'eLogistics Datamodel_Final - Nov26.xlsx',
+  'eLogistics_Mastersheet_Final_AJ VF (1) - Client File Nov26.xlsx'
+]
+errors []

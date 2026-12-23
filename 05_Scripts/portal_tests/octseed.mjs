@@ -1,0 +1,13 @@
+import { chromium } from "playwright";
+import fs from "fs";
+const b = await chromium.launch(); const p = await b.newPage();
+await p.goto("http://127.0.0.1:5180/", { waitUntil: "load", timeout: 120000 });
+await p.getByRole("button", { name: "Upload Delhivery raw" }).waitFor({ timeout: 120000 });
+await p.waitForTimeout(2000);
+await p.locator('input[type=file][accept=".csv,.xlsx,.xls,.xlsm"]').first().setInputFiles("01_Inputs/Delhivery/Raw Expert Data/Oct'26/DelhiV Oct 2026_.csv");
+await p.getByText("Delhivery raw data read from").waitFor({ timeout: 120000 });
+const st = JSON.parse(await p.evaluate(() => localStorage.getItem("cartway-delhivery-v1")));
+const u = st.state.uploads["2026-10"];
+fs.writeFileSync("src/lib/delhivery/seed-oct26.json", JSON.stringify({ month: "2026-10", fileName: u.fileName, clients: u.clients, nonEcom: u.nonEcom ?? null }, null, 1));
+console.log(u.fileName, Object.keys(u.clients).length, u.rows);
+await b.close();

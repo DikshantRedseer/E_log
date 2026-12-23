@@ -1,0 +1,11 @@
+import { chromium } from "playwright";
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
+const errs=[]; p.on("pageerror", e=>errs.push(String(e)));
+await p.goto("http://127.0.0.1:5180/", { waitUntil: "networkidle" });
+await p.getByRole("button", { name: "Supply × Demand" }).click(); await p.waitForTimeout(1500);
+const sel = p.locator("label", { hasText: "Matrix month" }).locator("select");
+await sel.selectOption("2026-02"); await p.waitForTimeout(800);
+const card = p.locator("h3", { hasText: "The 2×2 matrix" }).locator("xpath=ancestor::div[contains(@class,'rounded-lg')][1]");
+await card.screenshot({ path: "05_Scripts/portal_tests/sxd_table.png" });
+console.log(JSON.stringify({ errs, title: await p.locator("h3", { hasText: "The 2×2 matrix" }).innerText() }));
+await b.close();

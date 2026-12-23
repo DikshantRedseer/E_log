@@ -1,0 +1,18 @@
+import { chromium } from "playwright";
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1400, height: 1000 } });
+const errs = []; p.on("pageerror", e => errs.push(String(e)));
+await p.goto("http://127.0.0.1:5180/", { waitUntil: "commit", timeout: 240000 });
+await p.getByRole("button", { name: "D2C Analysis" }).waitFor({ timeout: 300000 });
+await p.waitForTimeout(1500);
+await p.getByRole("button", { name: "D2C Analysis" }).click(); await p.waitForTimeout(8000);
+const f = p.frameLocator("iframe[title='D2C Analysis']");
+f.locator("body").evaluate(() => 0).catch(() => {});
+const fr = await (await p.locator("iframe[title='D2C Analysis']").elementHandle()).contentFrame();
+await f.locator("#ptype button[data-v='M']").click(); await p.waitForTimeout(800);
+await f.locator("#period").selectOption("2026-11"); await p.waitForTimeout(1500);
+const src = await f.locator("#srcLabel").textContent();
+const kpi = await f.locator(".kpi").allInnerTexts();
+const tot = await fr.evaluate(() => { const o = {}; for (const r of DATA.rows) { const k = DATA.months[r[1]] + "|" + DATA.carriers[r[2]]; o[k] = (o[k] || 0) + r[3]; } return Object.fromEntries(Object.entries(o).filter(([k]) => k.startsWith("2026-1"))); });
+await p.screenshot({ path: "05_Scripts/portal_tests/d2c_nov.png" });
+console.log(JSON.stringify({ src, kpi: kpi.map(k => k.replace(/\s+/g, " ").slice(0, 80)), tot, errs }, null, 1));
+await b.close();

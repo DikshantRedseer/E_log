@@ -1,0 +1,24 @@
+import { chromium } from "playwright";
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1400, height: 1000 } });
+const errs = []; p.on("pageerror", e => errs.push(String(e))); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
+await p.goto("http://127.0.0.1:5180/", { waitUntil: "load", timeout: 120000 });
+await p.getByRole("button", { name: "Upload Delhivery raw" }).waitFor({ timeout: 120000 });
+await p.waitForTimeout(2000);
+await p.locator('input[type=file][accept=".csv,.xlsx,.xls,.xlsm"]').first().setInputFiles("C:/Users/DIKSHA~1/AppData/Local/Temp/claude/e354fdaf5c7324e4/f765a60d-6fd2-4001-9d87-9b232e647e59/scratchpad/novtest/TEST Delhivery Nov 2026.csv");
+await p.getByText("Delhivery raw data read from").waitFor({ timeout: 120000 });
+const msg = await p.getByText("Delhivery raw data read from").textContent();
+const month = await p.locator("select").first().inputValue();
+const store = await p.evaluate(() => localStorage.getItem("cartway-d2c-months-v1"));
+require_fs: { const fs = await import("fs"); fs.writeFileSync("C:/Users/DIKSHA~1/AppData/Local/Temp/claude/e354fdaf5c7324e4/f765a60d-6fd2-4001-9d87-9b232e647e59/scratchpad/novtest/d2c_store.json", store); }
+await p.screenshot({ path: "05_Scripts/portal_tests/nov_main.png" });
+await p.getByRole("button", { name: "Player-wise" }).click(); await p.waitForTimeout(3000);
+await p.screenshot({ path: "05_Scripts/portal_tests/nov_players.png" });
+await p.getByRole("button", { name: "Supply × Demand" }).click(); await p.waitForTimeout(3000);
+await p.screenshot({ path: "05_Scripts/portal_tests/nov_sxd.png" });
+await p.getByRole("button", { name: "D2C Analysis" }).click(); await p.waitForTimeout(8000);
+const f = p.frameLocator("iframe[title='D2C Analysis']");
+const src = await f.locator("#srcLabel").textContent();
+const periods = await f.locator("#period option").allTextContents();
+await p.screenshot({ path: "05_Scripts/portal_tests/nov_d2c.png" });
+console.log(JSON.stringify({ msg, month, src, periods, errs }, null, 1));
+await b.close();

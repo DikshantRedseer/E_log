@@ -1,0 +1,31 @@
+import { chromium } from "playwright";
+const b = await chromium.launch(); const errs = [];
+// 1. page on its own
+const d = await b.newPage({ viewport: { width: 1400, height: 1000 } });
+d.on("pageerror", e => errs.push("d2c: " + e)); d.on("console", m => { if (m.type() === "error") errs.push("d2c console: " + m.text()); });
+await d.goto("http://127.0.0.1:5180/d2c/index.html", { waitUntil: "load", timeout: 240000 }); await d.waitForTimeout(2500);
+const seg = await d.locator("#segMix").innerText();
+await d.locator("#segsel").selectOption("1"); await d.waitForTimeout(800);
+const kpiB2B = await d.locator(".kpi .v").first().innerText();
+const tbl = await d.locator("#tbl").innerText().then(t => t.slice(0, 200));
+await d.screenshot({ path: "05_Scripts/portal_tests/d2c_b2b_filter.png" });
+await d.locator("#reset").click(); await d.waitForTimeout(500);
+await d.locator("#model").selectOption("ALL"); await d.locator("#cat").selectOption("ALL"); await d.waitForTimeout(800);
+await d.screenshot({ path: "05_Scripts/portal_tests/d2c_full.png", fullPage: false });
+await d.locator("#tbl").scrollIntoViewIfNeeded(); await d.screenshot({ path: "05_Scripts/portal_tests/d2c_table.png" });
+const head = await d.locator("#tbl thead").innerText();
+await d.locator("#tbl tbody tr").nth(3).click(); await d.waitForTimeout(600);
+await d.screenshot({ path: "05_Scripts/portal_tests/d2c_drawer.png" });
+// 2. inside the portal
+const p = await b.newPage({ viewport: { width: 1400, height: 1000 } });
+p.on("pageerror", e => errs.push("portal: " + e));
+await p.goto("http://127.0.0.1:5180/", { waitUntil: "commit", timeout: 240000 });
+await p.getByRole("button", { name: "D2C Analysis" }).waitFor({ timeout: 300000 }); await p.waitForTimeout(1500);
+await p.getByRole("button", { name: "D2C Analysis" }).click(); await p.waitForTimeout(7000);
+await p.screenshot({ path: "05_Scripts/portal_tests/d2c_portal.png" });
+const m = await b.newPage({ viewport: { width: 390, height: 844 } });
+await m.goto("http://127.0.0.1:5180/d2c/index.html", { waitUntil: "load" }); await m.waitForTimeout(2000);
+const ow = await m.evaluate(() => document.documentElement.scrollWidth);
+await m.screenshot({ path: "05_Scripts/portal_tests/d2c_mobile.png" });
+console.log(JSON.stringify({ seg, kpiB2B, tbl, head, mobileScrollWidth: ow, errs }, null, 1));
+await b.close();

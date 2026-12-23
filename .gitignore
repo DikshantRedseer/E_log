@@ -1,0 +1,16 @@
+# portal build / dependencies
+node_modules/
+.tanstack/
+.output/
+dist/
+.vercel/
+.nitro/
+__pycache__/
+*.pyc
+# Excel lock / temp files
+~$*
+**/~portal master*
+**/~client*
+# GitHub limit is 100 MB per file: these Client Level Analysis workbooks (190-236 MB) stay on OneDrive only
+03_Outputs/Client Level Analysis/Delhivery_XpressBees_Client_Level_Analysis_Dec25-Oct26.xlsx
+04_Archive/Old Client Level Analysis/*.xlsx

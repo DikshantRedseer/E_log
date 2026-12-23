@@ -1,0 +1,12 @@
+import { chromium } from "playwright";
+const b = await chromium.launch(); const d = await b.newPage({ viewport: { width: 1400, height: 1000 } }); const errs = [];
+d.on("pageerror", e => errs.push(String(e)));
+await d.goto("http://127.0.0.1:5180/d2c/index.html", { waitUntil: "load", timeout: 180000 }); await d.waitForTimeout(2000);
+await d.locator("#ptype button[data-v='M']").click(); await d.locator("#period").selectOption("2026-11");
+await d.locator("#model").selectOption("B2B"); await d.waitForTimeout(800);
+const out = { cat: await d.locator("#cat").inputValue(), note: await d.locator("#fnote").innerText(), rows: (await d.locator("#tbl tbody tr").allInnerTexts()).map(t => t.replace(/\s+/g, " ").slice(0, 70)) };
+await d.screenshot({ path: "05_Scripts/portal_tests/b2b_after.png" });
+await d.locator("#carrier").selectOption("1"); await d.waitForTimeout(600);
+out.xb = (await d.locator("#tbl tbody tr").allInnerTexts()).map(t => t.replace(/\s+/g, " ").slice(0, 70));
+await d.locator("#reset").click(); await d.waitForTimeout(400); out.afterReset = { cat: await d.locator("#cat").inputValue(), noteHidden: await d.locator("#fnote").isHidden() };
+console.log(JSON.stringify({ ...out, errs }, null, 1)); await b.close();

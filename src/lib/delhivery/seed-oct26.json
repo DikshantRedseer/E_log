@@ -1,0 +1,120 @@
+{
+ "month": "2026-10",
+ "fileName": "DelhiV Oct 2026_.csv",
+ "clients": {
+  "Others": {
+   "delivered": 26454038,
+   "dto": 1812546,
+   "rto": 5999661,
+   "total": 34266245
+  },
+  "BFSI": {
+   "delivered": 464529,
+   "dto": 0,
+   "rto": 178331,
+   "total": 642860
+  },
+  "Nimbus": {
+   "delivered": 449023,
+   "dto": 4455,
+   "rto": 163342,
+   "total": 616820
+  },
+  "Shiprocket": {
+   "delivered": 998886,
+   "dto": 1581,
+   "rto": 146564,
+   "total": 1147031
+  },
+  "KartRocket": {
+   "delivered": 839659,
+   "dto": 132418,
+   "rto": 151624,
+   "total": 1123701
+  },
+  "Amazon": {
+   "delivered": 4345538,
+   "dto": 603655,
+   "rto": 601802,
+   "total": 5550995
+  },
+  "HANDM": {
+   "delivered": 161900,
+   "dto": 156583,
+   "rto": 20337,
+   "total": 338820
+  },
+  "MamaEarth": {
+   "delivered": 165447,
+   "dto": 0,
+   "rto": 27471,
+   "total": 192918
+  },
+  "FTPL": {
+   "delivered": 60924184,
+   "dto": 5573307,
+   "rto": 7919164,
+   "total": 74416655
+  },
+  "Fedex": {
+   "delivered": 49753,
+   "dto": 0,
+   "rto": 401,
+   "total": 50154
+  },
+  "Nykaa": {
+   "delivered": 2540024,
+   "dto": 470122,
+   "rto": 312878,
+   "total": 3323024
+  },
+  "Nushop": {
+   "delivered": 169680,
+   "dto": 0,
+   "rto": 146760,
+   "total": 316440
+  },
+  "Flipkart": {
+   "delivered": 6646691,
+   "dto": 342010,
+   "rto": 2264925,
+   "total": 9253626
+  },
+  "Jiomart": {
+   "delivered": 391824,
+   "dto": 12311,
+   "rto": 63181,
+   "total": 467316
+  },
+  "Myntra": {
+   "delivered": 364639,
+   "dto": 83080,
+   "rto": 57144,
+   "total": 504863
+  },
+  "Shipstreak": {
+   "delivered": 0,
+   "dto": 0,
+   "rto": 2,
+   "total": 2
+  },
+  "Kart Rocket": {
+   "delivered": 332079,
+   "dto": 4116,
+   "rto": 69491,
+   "total": 405686
+  },
+  "Ajio": {
+   "delivered": 1176670,
+   "dto": 544160,
+   "rto": 115862,
+   "total": 1836692
+  }
+ },
+ "nonEcom": {
+  "Franchise / C2C": 1441792,
+  "Logistics / 3PL": 7663362,
+  "BFSI": 2046613,
+  "B2B": 380459
+ }
+}

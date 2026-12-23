@@ -1,0 +1,22 @@
+import { chromium } from "playwright";
+const OUT = process.argv[2], INPUT = process.argv[3];
+const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 }, acceptDownloads: true }); const p = await ctx.newPage();
+const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+const saved = []; p.on("download", async (d) => { await d.saveAs(OUT + "/" + d.suggestedFilename()); saved.push(d.suggestedFilename()); });
+await p.goto("http://127.0.0.1:5180/", { waitUntil: "networkidle", timeout: 600000 });
+await p.waitForTimeout(1500);
+// clear any earlier typed/confirmed total so the one-click path has to set it
+await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (/assum/i.test(k)) localStorage.removeItem(k); });
+await p.locator('input[type=file][accept=".xlsx,.xlsm,.xls"]').first().setInputFiles(INPUT);
+await p.waitForSelector("#treat-as-month", { timeout: 60000 });
+await p.selectOption("#treat-as-month", "2026-11");
+await p.waitForTimeout(1500);
+const panel = p.locator("text=ONE CLICK").first(); await panel.scrollIntoViewIfNeeded();
+await p.screenshot({ path: "05_Scripts/portal_tests/oneclick_before.png" });
+console.log("checklist:", (await p.locator("ul.mb-3").first().innerText()).replace(/\n/g, " | "));
+await p.getByRole("button", { name: /Make all Nov'26 files/ }).click();
+await p.waitForSelector("text=/^Done:|^Stopped:/", { timeout: 900000 });
+await p.waitForTimeout(5000);
+console.log("result:", (await p.locator("text=/^Done:|^Stopped:/").first().innerText()).slice(0, 500));
+await p.locator("text=ONE CLICK").first().scrollIntoViewIfNeeded(); await p.screenshot({ path: "05_Scripts/portal_tests/oneclick_after.png", fullPage: false });
+console.log("saved:", saved); console.log("errors", errs.slice(0, 5)); await b.close();

@@ -1,0 +1,15 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+const errors = [];
+page.on("pageerror", (e) => errors.push(String(e)));
+await page.goto("http://127.0.0.1:5180/", { waitUntil: "load", timeout: 120000 });
+await page.waitForTimeout(6000);
+await page.getByRole("button", { name: "D2C Analysis" }).click();
+await page.waitForTimeout(8000);
+const fr = await page.evaluate(() => { const f = document.querySelector('iframe[title="D2C Analysis"]'); if (!f) return "no iframe"; const r = f.getBoundingClientRect(); return { w: r.width, h: r.height, src: f.src }; });
+const f = page.frames().find((x) => x.url().includes("/d2c/"));
+const k = f ? await f.evaluate(() => document.querySelectorAll("#kpis .kpi").length) : "no frame";
+await page.screenshot({ path: "05_Scripts/portal_tests/d2c_tab_portal.png" });
+console.log(JSON.stringify({ fr, k, errors: errors.slice(0, 5) }));
+await browser.close();

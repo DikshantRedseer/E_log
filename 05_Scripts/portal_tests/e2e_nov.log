@@ -1,0 +1,12 @@
+reset box present: 0
+checklist: ✓ Input: 48 players (GMV, AOV, ASP, cancellations, RVP) | ✓ Delhivery Nov'26: your finalised master | ✓ Xpressbees Nov'26: your finalised master | • Total shipments: not in the input — the calculated 566.74 Mn will be used | ✓ Supply × Demand Nov'26: matrix ready — added to the Data Model (SupplyXDemand_v2 tab with every month, and a SupplyXDemand_VF table)
+result: Done — all 4 files are saved in 03_Outputs\Monthly Run\Nov'26. Download each one here:
+download buttons: [
+  '⬇ eLogistics_Mastersheet_Final_AJ VF (1) - All players Nov26.xlsx',
+  '⬇ Logistics Demand_FY26 - Nov26.xlsx',
+  '⬇ eLogistics Datamodel_Final - Nov26.xlsx',
+  '⬇ eLogistics_Mastersheet_Final_AJ VF (1) - Client File Nov26.xlsx'
+]
+saved after clicking one button: [ 'eLogistics Datamodel_Final - Nov26.xlsx' ]
+sxd page has Nov'26: 14
+errors []

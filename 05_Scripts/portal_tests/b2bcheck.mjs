@@ -1,0 +1,12 @@
+import { chromium } from "playwright";
+const b = await chromium.launch(); const d = await b.newPage({ viewport: { width: 1400, height: 1000 } });
+await d.goto("http://127.0.0.1:5180/d2c/index.html", { waitUntil: "load", timeout: 180000 }); await d.waitForTimeout(2000);
+await d.locator("#ptype button[data-v='M']").click(); await d.locator("#period").selectOption("2026-11");
+await d.locator("#model").selectOption("B2B"); await d.waitForTimeout(800);
+const a = { cat: await d.locator("#cat").inputValue(), ship: await d.locator(".kpi .v").first().innerText(), table: (await d.locator("#tbl").innerText()).slice(0, 80) };
+await d.screenshot({ path: "05_Scripts/portal_tests/b2b_fashion.png" });
+await d.locator("#cat").selectOption("ALL"); await d.waitForTimeout(800);
+const t = await d.locator("#tbl tbody").innerText();
+await d.screenshot({ path: "05_Scripts/portal_tests/b2b_all.png" });
+console.log(JSON.stringify({ withFashion: a, withAllCategories: t.split("\n").slice(0, 8) }, null, 1));
+await b.close();

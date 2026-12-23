@@ -1,0 +1,12 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+const errors = [];
+page.on("pageerror", (e) => errors.push(String(e.stack || e)));
+page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+await page.goto(process.argv[2], { waitUntil: "load", timeout: 120000 });
+await page.waitForTimeout(4000);
+const n = await page.evaluate(() => ({ kpis: document.querySelectorAll("#kpis .kpi").length, kpiHtml: document.getElementById("kpis").innerHTML.slice(0, 200), months: typeof DATA !== "undefined" ? DATA.months.length : null }));
+console.log(JSON.stringify({ n, errors: errors.slice(0, 5) }, null, 1));
+await page.screenshot({ path: "05_Scripts/portal_tests/d2c_direct.png" });
+await browser.close();

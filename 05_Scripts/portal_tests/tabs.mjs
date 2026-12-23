@@ -1,0 +1,10 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [];
+page.on("pageerror", (e) => errors.push(String(e)));
+await page.goto("http://127.0.0.1:5180/", { waitUntil: "load", timeout: 120000 });
+await page.getByRole("button", { name: "D2C Analysis" }).waitFor({ timeout: 120000 });
+const tabs = await page.locator("button").allInnerTexts();
+console.log(JSON.stringify({ tabs: tabs.filter((t) => ["Main Output", "Player-wise", "Sector", "Supply × Demand", "D2C Analysis"].includes(t.trim())), errors }));
+await browser.close();

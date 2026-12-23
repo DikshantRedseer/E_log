@@ -1,0 +1,11 @@
+import { chromium } from "playwright";
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
+const errs=[]; p.on("pageerror", e=>errs.push(String(e))); p.on("console", m=>{ if(m.type()==="error") errs.push(m.text()); });
+await p.goto("http://127.0.0.1:5180/", { waitUntil: "networkidle" });
+await p.getByRole("button", { name: "Supply × Demand" }).click(); await p.waitForTimeout(1500);
+const card = p.locator("h3", { hasText: "Month on month" }).locator("xpath=ancestor::div[contains(@class,'rounded-lg')][1]");
+await card.screenshot({ path: "05_Scripts/portal_tests/sxd_mom_meesho.png" });
+await card.getByRole("button", { name: "All platforms" }).click(); await p.waitForTimeout(800);
+await card.screenshot({ path: "05_Scripts/portal_tests/sxd_mom_all.png" });
+console.log(JSON.stringify({ errs }));
+await b.close();
